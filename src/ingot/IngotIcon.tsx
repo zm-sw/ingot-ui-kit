@@ -353,6 +353,213 @@ const GLYPHS = {
     </>
   ),
   // --- addition outside the handoff ---
+  // --- text formatting (the rich-text editor's toolbar) ---
+  "bold": <path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" />,
+  "italic": <path d="M14 5h-4M14 19h-4M14 5l-4 14" />,
+  "underline": <path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" />,
+  "strikethrough": (
+    <path d="M5 12h14M16 6.5C15 5 13.6 4.5 12 4.5c-2.5 0-4 1.3-4 3.2 0 1.4.9 2.4 3 3M8 17.5c1 1.4 2.4 2 4 2 2.6 0 4.2-1.3 4.2-3.3 0-.8-.3-1.5-.9-2.1" />
+  ),
+  "text-color": <path d="M6 16 12 4l6 12M8.2 12h7.6M4 20h16" />,
+  "list-bullets": <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  "list-numbers": (
+    <path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1V9M4 15.5c0-.8.7-1.5 1.5-1.5s1.5.6 1.5 1.3c0 1.2-3 1.7-3 3.7h3" />
+  ),
+  "align-left": <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
+  "align-center": <path d="M4 6h16M7 10h10M4 14h16M7 18h10" />,
+  "align-right": <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
+  "quote": <path d="M5 5v14M9 8h10M9 12h10M9 16h6" />,
+  "link": (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </>
+  ),
+  "table": (
+    <>
+      <rect x={3} y={4} width={18} height={16} rx={2} />
+      <path d="M3 10h18M3 15h18M9 4v16M15 4v16" />
+    </>
+  ),
+  "image": (
+    <>
+      <rect x={3} y={4} width={18} height={16} rx={2} />
+      <path d="M3 16l5-5 4 4 2-2 7 7" />
+      <path d="M15 9.5h.01" />
+    </>
+  ),
+  "video": (
+    <>
+      <rect x={3} y={5} width={18} height={14} rx={2} />
+      <path d="M10 9.5v5l4.5-2.5z" />
+    </>
+  ),
+  // --- view and edit ---
+  "eye": (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx={12} cy={12} r={3} />
+    </>
+  ),
+  "eye-off": (
+    <path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.1 6.1A17.5 17.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.9-1.3" />
+  ),
+  "edit": (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </>
+  ),
+  "undo": (
+    <>
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </>
+  ),
+  "redo": (
+    <>
+      <path d="M15 14l5-5-5-5" />
+      <path d="M20 9H10a6 6 0 0 0 0 12h3" />
+    </>
+  ),
+  "refresh": (
+    <>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </>
+  ),
+  "history": (
+    <>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  "external-link": <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  "maximize": <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  "layers": (
+    <>
+      <path d="M12 3l9 5-9 5-9-5z" />
+      <path d="M3 13l9 5 9-5" />
+    </>
+  ),
+  "wand": <path d="M15 4V2M15 10V8M11 6h2M17 6h2M5 21l11-11-2-2L3 19z" />,
+  "sparkle": (
+    <path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M5.6 18.4l3.2-3.2M15.2 8.8l3.2-3.2" />
+  ),
+  // --- direction ---
+  "arrow-left": <path d="M19 12H5M12 19l-7-7 7-7" />,
+  "arrow-up": <path d="M12 19V5M6 11l6-6 6 6" />,
+  "arrow-down": <path d="M12 5v14M6 13l6 6 6-6" />,
+  "chevron-left": <path d="M15 6l-6 6 6 6" />,
+  "chevron-up": <path d="M6 15l6-6 6 6" />,
+  // --- media and devices ---
+  "play": <path d="M7 4.5v15l12-7.5z" />,
+  "pause": <path d="M9 5v14M15 5v14" />,
+  "camera": (
+    <>
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx={12} cy={13} r={4} />
+    </>
+  ),
+  "printer": (
+    <>
+      <path d="M7 8V3h10v5" />
+      <rect x={3} y={8} width={18} height={8} rx={1.5} />
+      <path d="M7 16h10v5H7z" />
+    </>
+  ),
+  "monitor": (
+    <>
+      <rect x={2} y={3} width={20} height={14} rx={2} />
+      <path d="M8 21h8M12 17v4" />
+    </>
+  ),
+  "tablet": (
+    <>
+      <rect x={4} y={2.5} width={16} height={19} rx={2} />
+      <path d="M11 18.5h2" />
+    </>
+  ),
+  "smartphone": (
+    <>
+      <rect x={6} y={2.5} width={12} height={19} rx={2} />
+      <path d="M11 18.5h2" />
+    </>
+  ),
+  "qr": (
+    <>
+      <rect x={3} y={3} width={7} height={7} rx={1} />
+      <rect x={14} y={3} width={7} height={7} rx={1} />
+      <rect x={3} y={14} width={7} height={7} rx={1} />
+      <path d="M14 14h3v3h-3zM20 14h1M14 20h3M20 20h1M20 17h1" />
+    </>
+  ),
+  "scan": (
+    <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" />
+  ),
+  "sun": (
+    <>
+      <circle cx={12} cy={12} r={4} />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </>
+  ),
+  "moon": <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
+  // --- objects and states ---
+  "home": <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  "calendar": (
+    <>
+      <rect x={3} y={5} width={18} height={16} rx={2} />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </>
+  ),
+  "cart": (
+    <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6M9 20.5h.01M17 20.5h.01" />
+  ),
+  "package": (
+    <>
+      <path d="M12 2l9 5v10l-9 5-9-5V7z" />
+      <path d="M3 7l9 5 9-5M12 12v10" />
+    </>
+  ),
+  "book": (
+    <>
+      <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z" />
+      <path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20" />
+    </>
+  ),
+  "flag": <path d="M5 21V4h11l-2 4 2 4H5" />,
+  "wrench": (
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" />
+  ),
+  "key": (
+    <>
+      <circle cx={7.5} cy={15.5} r={4.5} />
+      <path d="M10.7 12.3L20 3M16 7l3 3M18 5l2 2" />
+    </>
+  ),
+  "code": <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
+  "hash": <path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18" />,
+  "user-plus": (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx={9} cy={7} r={4} />
+      <path d="M19 8v6M22 11h-6" />
+    </>
+  ),
+  "logout": <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
+  "check-circle": (
+    <>
+      <circle cx={12} cy={12} r={9} />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
+    </>
+  ),
+  "ban": (
+    <>
+      <circle cx={12} cy={12} r={9} />
+      <path d="M5.6 5.6l12.8 12.8" />
+    </>
+  ),
   bulb: (
     <>
       <path d="M9 18h6M10 22h4" />
