@@ -24,7 +24,14 @@ export const IngotIconDoc: IngotDocMeta = {
   // 1.5 — ``gear`` arrived: a settings menu hung off an icon-only button
   // had nothing but ``sliders``, which reads as filters rather than
   // settings. Callers touch nothing.
-  version: "1.5",
+  //
+  // 1.6 — fifty-seven glyphs arrived: the rich-text editor's toolbar (bold
+  // to video) and the interface shapes the product kept drawing inline
+  // in several places at once (eye, edit, undo/redo, arrows and chevrons
+  // in all four directions, devices, sun/moon, calendar, cart …). Only
+  // generic interface shapes; domain drawings (storage, work guides)
+  // stay out. Callers touch nothing.
+  version: "1.6",
   tag: "[data-icon]",
   tokens: ["currentColor"],
   classNameNote: {
