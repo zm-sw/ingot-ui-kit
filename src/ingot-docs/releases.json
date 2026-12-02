@@ -1,9 +1,14 @@
 {
   "releases": [
     {
+      "tag": "v2.1.1",
+      "date": "2026-12-02",
+      "notes": "Automatic release from the doc page registry (v2.1.0 → v2.1.1).\nChanged components: IngotIcon."
+    },
+    {
       "tag": "v2.1.0",
       "date": "2026-11-18",
-      "notes": "Automatic release from the doc page registry (v2.0.8 → v2.1.0).\nNew primitives: IngotCombobox."
+      "notes": "Automatic release from the doc page registry (v2.0.8 -> v2.1.0).\nNew primitives: IngotCombobox.\n\nCut by hand: GitHub Actions is locked on a billing issue, so release.yml could not run. The version commit was written by the script's own modules (releaseCore.mjs, build-releases.mjs) and merged as #136; the tag is annotated on that merge commit."
     },
     {
       "tag": "v2.0.8",
