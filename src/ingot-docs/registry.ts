@@ -39,6 +39,8 @@ import { IngotChipDoc } from "@/ingot-docs/pages/IngotChipDoc";
 import { IngotCodeDoc } from "@/ingot-docs/pages/IngotCodeDoc";
 import { IngotColumnsDoc } from "@/ingot-docs/pages/IngotColumnsDoc";
 import { IngotComboboxDoc } from "@/ingot-docs/pages/IngotComboboxDoc";
+import { IngotMultiComboboxDoc } from "@/ingot-docs/pages/IngotMultiComboboxDoc";
+import { IngotSortableListDoc } from "@/ingot-docs/pages/IngotSortableListDoc";
 import { IngotConfirmDoc } from "@/ingot-docs/pages/IngotConfirmDoc";
 import { IngotCountPillDoc } from "@/ingot-docs/pages/IngotCountPillDoc";
 import { IngotDescriptionListDoc } from "@/ingot-docs/pages/IngotDescriptionListDoc";
@@ -205,6 +207,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   IngotMenuDoc,
   IngotMetricsDoc,
   IngotModalDoc,
+  IngotMultiComboboxDoc,
   IngotOpIconDoc,
   IngotOptionCardDoc,
   IngotPageHeaderDoc,
@@ -221,6 +224,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   IngotSelectDoc,
   IngotSideNavDoc,
   IngotSkeletonDoc,
+  IngotSortableListDoc,
   IngotSpinnerDoc,
   IngotStepCardDoc,
   IngotSwitchDoc,
