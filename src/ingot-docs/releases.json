@@ -1,6 +1,11 @@
 {
   "releases": [
     {
+      "tag": "v2.2.0",
+      "date": "2026-12-09",
+      "notes": "Automatic release from the doc page registry (v2.1.1 → v2.2.0).\nNew primitives: IngotMultiCombobox, IngotSortableList.\nChanged components: IngotCombobox, IngotProvider, IngotTabs."
+    },
+    {
       "tag": "v2.1.1",
       "date": "2026-12-02",
       "notes": "Automatic release from the doc page registry (v2.1.0 → v2.1.1).\nChanged components: IngotIcon."
@@ -166,6 +171,8 @@
     "IngotDescriptionList": "v2.0.0",
     "IngotSkeleton": "v2.0.0",
     "IngotSpinner": "v2.0.0",
-    "IngotCombobox": "v2.1.0"
+    "IngotCombobox": "v2.1.0",
+    "IngotMultiCombobox": "v2.2.0",
+    "IngotSortableList": "v2.2.0"
   }
 }

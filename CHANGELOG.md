@@ -9,6 +9,13 @@ thing in the repository nobody can verify.
 The kit is installed from a tag; see the README for why a commit SHA is not a
 version.
 
+## v2.2.0 — 2026-12-09
+
+Automatic release from the doc page registry (v2.1.1 → v2.2.0).
+
+- New primitives: IngotMultiCombobox, IngotSortableList.
+- Changed components: IngotCombobox, IngotProvider, IngotTabs.
+
 ## v2.1.1 — 2026-12-02
 
 Automatic release from the doc page registry (v2.1.0 → v2.1.1).
