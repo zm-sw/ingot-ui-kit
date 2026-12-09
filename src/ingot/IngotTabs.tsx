@@ -103,7 +103,7 @@ export function IngotTabs({
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex gap-1 border-b border-border"
+        className="flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]"
         data-testid={testId}
       >
         {items.map((item) => {
@@ -119,7 +119,9 @@ export function IngotTabs({
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(item.key)}
               className={cx(
-                "-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm",
+                "-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
+                // A label never wraps: a narrow bar scrolls sideways instead
+                // of breaking "Nová nabídka" over two lines (KAN-2687).
                 // Vertical only — tabs stand 4 px apart.
                 "touch-target-y",
                 // The ring is on the tab, not on the bar: the roving
