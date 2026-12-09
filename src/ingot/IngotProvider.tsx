@@ -73,6 +73,11 @@ export interface IngotLabels {
    * because the word order around it differs by language.
    */
   comboboxTruncated: string;
+  /**
+   * What a screen reader hears after a row of a sortable list moved.
+   * ``{label}`` is the row's label, ``{position}`` its new 1-based place.
+   */
+  sortableMoved: string;
   /** Footer hint words next to the key caps: J K, X, Enter. */
   tableKeysMove: string;
   tableKeysSelect: string;
@@ -106,6 +111,7 @@ export const INGOT_LABELS: Record<IngotLang, IngotLabels> = {
     comboboxClear: "Clear",
     comboboxNoMatches: "No matches",
     comboboxTruncated: "Showing the first {count} — narrow the search.",
+    sortableMoved: "{label} moved to position {position}.",
   },
   cs: {
     toastUndo: "Zpět",
@@ -133,6 +139,7 @@ export const INGOT_LABELS: Record<IngotLang, IngotLabels> = {
     comboboxClear: "Vymazat",
     comboboxNoMatches: "Žádné shody",
     comboboxTruncated: "Zobrazeno prvních {count} — zužte hledání.",
+    sortableMoved: "{label} je teď na pozici {position}.",
   },
 };
 

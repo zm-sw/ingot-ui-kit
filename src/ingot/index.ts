@@ -205,6 +205,11 @@ export {
   INGOT_COMBOBOX_MAX_RENDERED,
   type IngotComboboxOption,
 } from "./IngotCombobox";
+// The same picker holding a SET of values as chips, built from the same
+// search and the same list, so the two never draw two different lists.
+export { IngotMultiCombobox } from "./IngotMultiCombobox";
+// A short list whose order is the value: carriers tried first to last.
+export { IngotSortableList, type IngotSortableListItem } from "./IngotSortableList";
 export { IngotCheckbox } from "./IngotCheckbox";
 export { IngotSearchInput } from "./IngotSearchInput";
 export { IngotPageLayout } from "./IngotPageLayout";

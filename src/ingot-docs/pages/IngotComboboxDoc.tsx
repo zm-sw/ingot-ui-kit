@@ -13,7 +13,9 @@ export const IngotComboboxDoc: IngotDocMeta = {
   // 1.0 — the primitive IngotSelect points at: picking one value out of
   // many by typing. Promoted from a copy the product had written outside
   // the kit, so the behaviour arrives measured rather than invented.
-  version: "1.0",
+  // 1.1 - the list is drawn by a module shared with IngotMultiCombobox.
+  // Same markup and behaviour; the version moves because the code did.
+  version: "1.1",
   tag: ".combobox",
   tokens: [
     "--surface",

@@ -51,8 +51,15 @@ const DIST = join(process.cwd(), "dist", "assets");
  * demand was the alternative and it is the worse one: every application
  * that arranges a table would see its header buttons pop in a moment after
  * the rows. The margin stays where it was.
+ *
+ * Raised by 5 for two new primitives, the sortable list and the
+ * multi-value picker (measured against main: 371.2 -> 375.2 kB). What
+ * grew in this chunk is their doc-page metadata ("when to use it", which
+ * the search reads, as described above) and the one dictionary sentence
+ * the sortable list says itself; the components, their demos and their
+ * page bodies are on-demand chunks.
  */
-const ENTRY_KB = 375;
+const ENTRY_KB = 380;
 /**
  * Every JavaScript chunk together, including the ones loaded on demand.
  *
@@ -90,7 +97,11 @@ const ENTRY_KB = 375;
 // shape this budget was raised to allow. The room left is 20 kB rather
 // than the 2 kB the change needs, for the Node 22 / Node 24 spread
 // described above.
-const TOTAL_JS_KB = 1245;
+//
+// Raised by 30 for the sortable list, the multi-value picker and their doc
+// pages (measured against main: 1233.0 -> 1258.3 kB), keeping the same
+// ~20 kB room for the Node 22 / Node 24 spread.
+const TOTAL_JS_KB = 1275;
 const CSS_KB = 90;
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;

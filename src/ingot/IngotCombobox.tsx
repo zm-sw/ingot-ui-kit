@@ -16,8 +16,8 @@ import { cx } from "./cx";
 import { IngotIcon } from "./IngotIcon";
 import { useIngotLabels } from "./IngotProvider";
 import { filterOptions, foldOptions, foldQuery } from "./comboboxFilter";
+import { ComboboxListbox, comboboxOptionId } from "./comboboxListbox";
 import { inputChrome } from "./inputChrome";
-import { menuRowClass } from "./menuRow";
 
 /**
  * Picking one value out of MANY by typing — a country out of two hundred, a
@@ -292,7 +292,7 @@ export const IngotCombobox = forwardRef<
           aria-autocomplete="list"
           aria-label={label}
           aria-activedescendant={
-            open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
+            open && activeIndex >= 0 ? comboboxOptionId(listboxId, activeIndex) : undefined
           }
           value={query}
           onChange={onInputChange}
@@ -338,53 +338,16 @@ export const IngotCombobox = forwardRef<
         )}
       </div>
       {open && (
-        <ul
+        <ComboboxListbox
           id={listboxId}
-          role="listbox"
-          aria-label={label}
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-lg border border-border bg-surface py-1 shadow-lg"
-        >
-          {filtered.map((option, index) => (
-            <li
-              key={option.value}
-              id={`${listboxId}-opt-${index}`}
-              role="option"
-              aria-selected={option.value === value}
-              onMouseEnter={() => setActiveIndex(index)}
-              // `mousedown` for the same reason as the clear button: the
-              // outside-click handler closes on mousedown, and a `click`
-              // would arrive after the list is gone.
-              onMouseDown={(event) => {
-                event.preventDefault();
-                pick(option);
-              }}
-              className={cx(
-                "cursor-pointer px-3 py-2 text-sm",
-                menuRowClass({ current: index === activeIndex }),
-                option.value === value && "font-medium text-ink",
-              )}
-            >
-              <span className="flex items-center gap-2">
-                {option.icon}
-                <span className="block min-w-0 truncate">{option.label}</span>
-              </span>
-              {option.secondary !== undefined && (
-                <span className="block truncate text-xs text-ink-3">{option.secondary}</span>
-              )}
-            </li>
-          ))}
-          {filtered.length === 0 && (
-            <li className="px-3 py-2 text-sm text-ink-3">{labels.comboboxNoMatches}</li>
-          )}
-          {truncated && (
-            <li className="border-t border-border px-3 py-2 text-xs text-ink-3">
-              {labels.comboboxTruncated.replace(
-                "{count}",
-                String(INGOT_COMBOBOX_MAX_RENDERED),
-              )}
-            </li>
-          )}
-        </ul>
+          label={label}
+          options={filtered}
+          activeIndex={activeIndex}
+          onActiveIndexChange={setActiveIndex}
+          onPick={pick}
+          isSelected={(option) => option.value === value}
+          truncatedAt={truncated ? INGOT_COMBOBOX_MAX_RENDERED : null}
+        />
       )}
     </div>
   );
