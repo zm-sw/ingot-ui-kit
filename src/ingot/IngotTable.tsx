@@ -508,6 +508,7 @@ export function IngotTable<Row>({
                   col.cellClassName,
                 )}
                 style={width != null ? { maxWidth: width } : undefined}
+                data-label={labelOf(col)}
               >
                 {col.cell(row, index)}
               </td>

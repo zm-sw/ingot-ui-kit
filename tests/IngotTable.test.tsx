@@ -89,6 +89,21 @@ describe("IngotTable — rows", () => {
     expect(screen.getByText("#2")).toBeInTheDocument();
   });
 
+  it("every body cell carries its column label for a phone card layout", () => {
+    renderTable({
+      columns: [
+        ...COLUMNS,
+        { key: "flag", header: <span>!</span>, label: "Příznak", cell: () => "x" },
+      ],
+    });
+    const cells = within(screen.getAllByRole("row")[1]).getAllByRole("cell");
+    expect(cells.map((cell) => cell.getAttribute("data-label"))).toEqual([
+      "Název",
+      "Počet",
+      "Příznak",
+    ]);
+  });
+
   it("rowTestId marks the row", () => {
     renderTable({ rowTestId: (row) => `radek-${row.id}` });
     expect(screen.getByTestId("radek-a")).toBeInTheDocument();
