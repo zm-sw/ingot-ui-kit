@@ -22,7 +22,11 @@ export const IngotTableDoc: IngotDocMeta = {
   // footerEnd) and row groups (groupBy + groupHeader); the user's column
   // layout (picker, column menu, resize, header drag) and keyboard walking
   // of the rows. No call site has to change.
-  version: "1.5",
+  // 1.6 (KAN-2670) - every body cell carries its column label as
+  // `data-label`, so a page can fold rows into cards on a phone (a
+  // `className` such as the app's `table-stack` on the table) and still
+  // show which value is which. Nothing changes on screen by itself.
+  version: "1.6",
   tag: ".table-wrap",
   tokens: [
     "--surface-2",
