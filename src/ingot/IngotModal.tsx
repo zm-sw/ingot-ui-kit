@@ -50,6 +50,27 @@ import {
 // Trap, scroll lock and focus return live in overlayChrome.ts, shared with
 // IngotDrawer so the scroll-lock counter spans both kinds of overlay.
 
+/**
+ * How the dialog closes. Both or neither: a close button needs its label,
+ * and a dialog without `onClose` is one the operator may not dismiss at all
+ * (ESC and the backdrop do nothing, there is no close button) — an account
+ * that is suspended, a step that must be finished.
+ */
+type IngotModalClose =
+  | {
+      /** Called by ESC, a click on the backdrop and the close button. */
+      onClose: () => void;
+      /** Translated `aria-label` of the close button — the kit has no translations. */
+      closeLabel: string;
+    }
+  | { onClose?: undefined; closeLabel?: undefined };
+
+/** The dim backdrop, and the veil that blurs and desaturates the page instead. */
+const BACKDROP = {
+  dim: "bg-black/40",
+  veil: "bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] backdrop-blur-[5px] backdrop-saturate-[0.4]",
+} as const;
+
 export function IngotModal({
   title,
   subtitle,
@@ -59,6 +80,10 @@ export function IngotModal({
   closeLabel,
   width = 480,
   bodyClassName = "p-4",
+  busy = false,
+  headless = false,
+  role = "dialog",
+  backdrop = "dim",
   testId,
 }: {
   /** Rendered into the `<h2>` that `aria-labelledby` points at. */
@@ -74,8 +99,6 @@ export function IngotModal({
    * `aria-describedby`, not `-labelledby`.
    */
   subtitle?: ReactNode;
-  /** Called by ESC, a click on the backdrop and the close button. */
-  onClose: () => void;
   children: ReactNode;
   /**
    * Action bar under the content, separated by a line. Does not scroll
@@ -83,8 +106,6 @@ export function IngotModal({
    * otherwise be below the fold and the operator scrolls to find it.
    */
   footer?: ReactNode;
-  /** Translated `aria-label` of the close button — the kit has no translations. */
-  closeLabel: string;
   /** Maximum panel width in px. */
   width?: number;
   /**
@@ -93,9 +114,25 @@ export function IngotModal({
    * divider must run edge to edge passes `""`.
    */
   bodyClassName?: string;
+  /**
+   * While `true`, nothing closes the dialog — not ESC, not the backdrop, not
+   * the close button, which stays visible but inert. For the moment a save
+   * is in flight: closing then would drop the result on the floor.
+   */
+  busy?: boolean;
+  /**
+   * No header: the caller draws its own (a panel that is also a page column
+   * keeps its toolbar). `title` still names the dialog — it is rendered for
+   * screen readers only — and the caller owns the way out.
+   */
+  headless?: boolean;
+  /** `alertdialog` for a dialog that interrupts the work with something urgent. */
+  role?: "dialog" | "alertdialog";
+  /** `veil` blurs and desaturates the page instead of dimming it. */
+  backdrop?: keyof typeof BACKDROP;
   /** `data-testid` of the overlay; the panel gets `${testId}-panel`. */
   testId?: string;
-}): JSX.Element {
+} & IngotModalClose): JSX.Element {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   // The last opened dialog lies on top — a fixed ``z-50`` on all of them
@@ -107,16 +144,24 @@ export function IngotModal({
   useOverlayScrollLock();
   useOverlayInitialFocus(panelRef);
 
+  // Every way out funnels through here, so `busy` and a dialog without
+  // `onClose` hold for ESC, the backdrop and the close button alike.
+  const requestClose = useCallback(() => {
+    if (!busy) onClose?.();
+  }, [busy, onClose]);
+
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === "Escape") {
+        // Stopped even when nothing closes: the dialog underneath must not
+        // take an ESC meant for the one on top.
         event.stopPropagation();
-        onClose();
+        requestClose();
         return;
       }
       trapOverlayTab(event, panelRef.current);
     },
-    [onClose],
+    [requestClose],
   );
 
   return createPortal(
@@ -124,7 +169,7 @@ export function IngotModal({
     // close button, both measured in tests/IngotModal.test.tsx.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
-      className="fixed inset-0 flex animate-ingot-fade-in items-center justify-center bg-black/40 p-4 motion-reduce:animate-none"
+      className={`fixed inset-0 flex animate-ingot-fade-in items-center justify-center p-4 motion-reduce:animate-none ${BACKDROP[backdrop]}`}
       style={{ zIndex: layer }}
       // Caught on the overlay, not on the document: two open dialogs on top
       // of each other would otherwise both close on one ESC. Focus is inside
@@ -132,13 +177,13 @@ export function IngotModal({
       // that one stops it.
       onKeyDown={onKeyDown}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
       data-testid={testId}
     >
       <div
         ref={panelRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitle === undefined ? undefined : subtitleId}
@@ -147,16 +192,30 @@ export function IngotModal({
         className="max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
         data-testid={testId ? `${testId}-panel` : undefined}
       >
-        <OverlayHeader
-          title={title}
-          subtitle={subtitle}
-          titleId={titleId}
-          subtitleId={subtitleId}
-          onClose={onClose}
-          closeLabel={closeLabel}
-          sticky
-          testId={testId}
-        />
+        {headless ? (
+          <>
+            <h2 id={titleId} className="sr-only">
+              {title}
+            </h2>
+            {subtitle !== undefined && (
+              <div id={subtitleId} className="sr-only">
+                {subtitle}
+              </div>
+            )}
+          </>
+        ) : (
+          <OverlayHeader
+            title={title}
+            subtitle={subtitle}
+            titleId={titleId}
+            subtitleId={subtitleId}
+            onClose={onClose === undefined ? undefined : requestClose}
+            closeLabel={closeLabel}
+            closeDisabled={busy}
+            sticky
+            testId={testId}
+          />
+        )}
         <ModalDepthProvider>
           <div className={bodyClassName}>{children}</div>
           {footer !== undefined && (

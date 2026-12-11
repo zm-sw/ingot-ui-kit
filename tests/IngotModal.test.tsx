@@ -199,3 +199,138 @@ describe("IngotModal — ModalDepthProvider is inside (KAN-580)", () => {
     expect(screen.getByTestId("depth")).toHaveTextContent("2");
   });
 });
+
+describe("IngotModal — busy holds every way out", () => {
+  function busyModal(onClose: () => void) {
+    render(
+      <IngotModal
+        title="Ukládám"
+        closeLabel="Zavřít"
+        onClose={onClose}
+        busy
+        testId="busy"
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+  }
+
+  it("ESC, the backdrop and the close button do not close while busy", () => {
+    const onClose = vi.fn();
+    busyModal(onClose);
+    fireEvent.keyDown(screen.getByTestId("busy"), { key: "Escape" });
+    fireEvent.mouseDown(screen.getByTestId("busy"));
+    fireEvent.click(screen.getByTestId("busy-close"));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("the close button stays visible but disabled", () => {
+    busyModal(vi.fn());
+    expect(screen.getByTestId("busy-close")).toBeDisabled();
+  });
+
+  it("closes again once busy clears", () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={onClose} busy testId="b2">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    rerender(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={onClose} testId="b2">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    fireEvent.keyDown(screen.getByTestId("b2"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("IngotModal — a dialog without onClose cannot be dismissed", () => {
+  it("has no close button, and ESC and the backdrop do nothing", () => {
+    render(
+      <IngotModal title="Účet je pozastavený" role="alertdialog" testId="blk">
+        <button type="button">Kontaktovat podporu</button>
+      </IngotModal>,
+    );
+    expect(screen.queryByTestId("blk-close")).toBeNull();
+    fireEvent.keyDown(screen.getByTestId("blk"), { key: "Escape" });
+    fireEvent.mouseDown(screen.getByTestId("blk"));
+    expect(
+      screen.getByRole("alertdialog", { name: "Účet je pozastavený" }),
+    ).toBeInTheDocument();
+  });
+
+  it("an ESC inside it does not reach a dialog underneath", () => {
+    const outerClose = vi.fn();
+    render(
+      <IngotModal title="Vnější" closeLabel="Zavřít" onClose={outerClose}>
+        <IngotModal title="Vnitřní" testId="inner">
+          <p>obsah</p>
+        </IngotModal>
+      </IngotModal>,
+    );
+    fireEvent.keyDown(screen.getByTestId("inner"), { key: "Escape" });
+    expect(outerClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("IngotModal — headless", () => {
+  it("draws no header but stays labelled by its title", () => {
+    render(
+      <IngotModal
+        title="Detail zprávy"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        headless
+        testId="hl"
+      >
+        <header>vlastní hlavička</header>
+      </IngotModal>,
+    );
+    expect(screen.queryByTestId("hl-close")).toBeNull();
+    const dialog = screen.getByRole("dialog", { name: "Detail zprávy" });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Detail zprávy" })).toHaveClass(
+      "sr-only",
+    );
+  });
+
+  it("ESC and the backdrop still close it", () => {
+    const onClose = vi.fn();
+    render(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={onClose} headless testId="hl2">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    fireEvent.keyDown(screen.getByTestId("hl2"), { key: "Escape" });
+    fireEvent.mouseDown(screen.getByTestId("hl2"));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("IngotModal — backdrop", () => {
+  it("dims by default and blurs with the veil", () => {
+    const { unmount } = render(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={vi.fn()} testId="dim">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("dim").className).toContain("bg-black/40");
+    unmount();
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        backdrop="veil"
+        testId="veil"
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    const veil = screen.getByTestId("veil").className;
+    expect(veil).toContain("backdrop-blur-[5px]");
+    expect(veil).not.toContain("bg-black/40");
+  });
+});

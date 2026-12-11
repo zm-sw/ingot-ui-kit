@@ -51,10 +51,10 @@ const body: IngotDocBody = {
     {
       name: "onClose",
       type: "() => void",
-      required: true,
+      required: false,
       note: {
-        cs: "Volá ESC, kliknutí do pozadí i zavírací tlačítko.",
-        en: "Called by ESC, a backdrop click and the close button.",
+        cs: "Volá ESC, kliknutí do pozadí i zavírací tlačítko. Bez něj (a bez closeLabel) dialog zavřít nejde: chybí křížek a ESC ani pozadí nic nedělají.",
+        en: "Called by ESC, a backdrop click and the close button. Without it (and without closeLabel) the dialog cannot be dismissed: there is no close button, and ESC and the backdrop do nothing.",
       },
     },
     {
@@ -66,10 +66,10 @@ const body: IngotDocBody = {
     {
       name: "closeLabel",
       type: "string",
-      required: true,
+      required: false,
       note: {
-        cs: "Přeložený aria-label křížku — Ingot překlady nemá.",
-        en: "Translated aria-label for the close icon — the Ingot has no translations of its own.",
+        cs: "Přeložený aria-label křížku — Ingot překlady nemá. Povinný spolu s onClose, bez něj chybí i on.",
+        en: "Translated aria-label for the close icon — the Ingot has no translations of its own. Required together with onClose, absent together with it.",
       },
     },
     {
@@ -79,6 +79,42 @@ const body: IngotDocBody = {
       note: {
         cs: "Maximální šířka panelu v px. Výchozí 480.",
         en: "Maximum panel width in px. Defaults to 480.",
+      },
+    },
+    {
+      name: "busy",
+      type: "boolean",
+      required: false,
+      note: {
+        cs: "Dokud je true, dialog nezavře ESC, pozadí ani křížek — ten zůstane vidět, jen neaktivní. Na dobu, kdy běží uložení.",
+        en: "While true, nothing closes the dialog — not ESC, the backdrop or the close button, which stays visible but inert. For while a save is running.",
+      },
+    },
+    {
+      name: "headless",
+      type: "boolean",
+      required: false,
+      note: {
+        cs: "Bez hlavičky: volající kreslí vlastní. Titulek dialog dál pojmenovává, jen ho čte odečítač, a cestu ven nabízí volající.",
+        en: "No header: the caller draws its own. The title still names the dialog, for screen readers only, and the caller offers the way out.",
+      },
+    },
+    {
+      name: "role",
+      type: '"dialog" | "alertdialog"',
+      required: false,
+      note: {
+        cs: "alertdialog pro sdělení, které práci naléhavě přerušuje. Výchozí dialog.",
+        en: "alertdialog for a message that urgently interrupts the work. Defaults to dialog.",
+      },
+    },
+    {
+      name: "backdrop",
+      type: '"dim" | "veil"',
+      required: false,
+      note: {
+        cs: "dim stránku ztmaví (výchozí), veil ji rozostří a odbarví.",
+        en: "dim darkens the page (default), veil blurs and desaturates it.",
       },
     },
     {

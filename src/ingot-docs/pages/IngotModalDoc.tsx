@@ -19,7 +19,10 @@ export const IngotModalDoc: IngotDocMeta = {
   // kit: the type narrows the shared one instead of repeating its members.
   // 1.7 (KAN-966) - the overlay captures the opener in an effect rather than while
   // rendering; focus returns to the same element.
-  version: "1.9",
+  // 1.10 (KAN-2671) - optional props only: `busy` holds every way out while a
+  // save runs, a dialog without `onClose` cannot be dismissed, `role`,
+  // `headless` for a caller that draws its own header, and the `veil` backdrop.
+  version: "1.10",
   tag: ".modal",
   tokens: [
     "--surface",
