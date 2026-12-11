@@ -9,6 +9,12 @@ thing in the repository nobody can verify.
 The kit is installed from a tag; see the README for why a commit SHA is not a
 version.
 
+## v2.2.2 — 2026-12-11
+
+Automatic release from the doc page registry (v2.2.1 → v2.2.2).
+
+- Changed components: IngotModal.
+
 ## v2.2.1 — 2026-12-11
 
 Automatic release from the doc page registry (v2.2.0 → v2.2.1).
