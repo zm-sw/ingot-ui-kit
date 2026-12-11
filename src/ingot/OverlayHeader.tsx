@@ -22,6 +22,7 @@ export function OverlayHeader({
   subtitleId,
   onClose,
   closeLabel,
+  closeDisabled = false,
   sticky = false,
   testId,
 }: {
@@ -31,9 +32,15 @@ export function OverlayHeader({
   titleId: string;
   /** Id the panel's `aria-describedby` points at when `subtitle` is set. */
   subtitleId: string;
-  onClose: () => void;
+  /**
+   * Without it (and without `closeLabel`) there is no close button: a
+   * dialog the operator may not dismiss has nothing to offer there.
+   */
+  onClose?: () => void;
   /** Translated `aria-label` of the close button — the kit has no i18n. */
-  closeLabel: string;
+  closeLabel?: string;
+  /** The close button stays visible but inert — the dialog is busy. */
+  closeDisabled?: boolean;
   /**
    * Modal: the panel scrolls as a whole, so the header sticks to its top.
    * Drawer: the body scrolls, the header is a fixed flex row.
@@ -63,13 +70,16 @@ export function OverlayHeader({
           </div>
         )}
       </div>
-      <IconButton
-        label={closeLabel}
-        onClick={onClose}
-        data-testid={testId ? `${testId}-close` : undefined}
-      >
-        <IngotIcon name="close" size={14} />
-      </IconButton>
+      {onClose !== undefined && closeLabel !== undefined && (
+        <IconButton
+          label={closeLabel}
+          onClick={onClose}
+          disabled={closeDisabled}
+          data-testid={testId ? `${testId}-close` : undefined}
+        >
+          <IngotIcon name="close" size={14} />
+        </IconButton>
+      )}
     </header>
   );
 }
