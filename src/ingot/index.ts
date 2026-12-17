@@ -140,6 +140,15 @@ export { IngotEmptyState } from "./IngotEmptyState";
 // the state.
 export { IngotToolbar } from "./IngotToolbar";
 export { IngotPagination } from "./IngotPagination";
+// Filters of a list screen: the row of what narrows the list right now,
+// and range controls that serve a filter popover and a column filter alike.
+export { IngotActiveFilters, type IngotActiveFilter } from "./IngotActiveFilters";
+export { IngotRangeFilter, type IngotNumberRange } from "./IngotRangeFilter";
+export {
+  IngotDateRangeFilter,
+  type IngotDateRange,
+  type IngotDateRangePreset,
+} from "./IngotDateRangeFilter";
 export { IngotField, type IngotFieldType } from "./IngotField";
 // --- form controls beyond a text field ---------------------------------
 //

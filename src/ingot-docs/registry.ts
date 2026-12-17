@@ -28,6 +28,7 @@ import { ButtonDoc } from "@/ingot-docs/pages/ButtonDoc";
 import { CardDoc } from "@/ingot-docs/pages/CardDoc";
 import { IngotAccentSwatchesDoc } from "@/ingot-docs/pages/IngotAccentSwatchesDoc";
 import { IngotActionBarDoc } from "@/ingot-docs/pages/IngotActionBarDoc";
+import { IngotActiveFiltersDoc } from "@/ingot-docs/pages/IngotActiveFiltersDoc";
 import { IngotAppFrameDoc } from "@/ingot-docs/pages/IngotAppFrameDoc";
 import { IngotAttentionPanelDoc } from "@/ingot-docs/pages/IngotAttentionPanelDoc";
 import { IngotAvatarDoc } from "@/ingot-docs/pages/IngotAvatarDoc";
@@ -43,6 +44,7 @@ import { IngotMultiComboboxDoc } from "@/ingot-docs/pages/IngotMultiComboboxDoc"
 import { IngotSortableListDoc } from "@/ingot-docs/pages/IngotSortableListDoc";
 import { IngotConfirmDoc } from "@/ingot-docs/pages/IngotConfirmDoc";
 import { IngotCountPillDoc } from "@/ingot-docs/pages/IngotCountPillDoc";
+import { IngotDateRangeFilterDoc } from "@/ingot-docs/pages/IngotDateRangeFilterDoc";
 import { IngotDescriptionListDoc } from "@/ingot-docs/pages/IngotDescriptionListDoc";
 import { IngotDisclosureDoc } from "@/ingot-docs/pages/IngotDisclosureDoc";
 import { IngotDrawerDoc } from "@/ingot-docs/pages/IngotDrawerDoc";
@@ -74,6 +76,7 @@ import { IngotPaginationDoc } from "@/ingot-docs/pages/IngotPaginationDoc";
 import { IngotPopoverDoc } from "@/ingot-docs/pages/IngotPopoverDoc";
 import { IngotProviderDoc } from "@/ingot-docs/pages/IngotProviderDoc";
 import { IngotRadioGroupDoc } from "@/ingot-docs/pages/IngotRadioGroupDoc";
+import { IngotRangeFilterDoc } from "@/ingot-docs/pages/IngotRangeFilterDoc";
 import { IngotRowActionsDoc } from "@/ingot-docs/pages/IngotRowActionsDoc";
 import { IngotSearchInputDoc } from "@/ingot-docs/pages/IngotSearchInputDoc";
 import { IngotSectionDoc } from "@/ingot-docs/pages/IngotSectionDoc";
@@ -170,6 +173,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   // prefix. A test guards the order; it is not hit by hand.
   IngotAccentSwatchesDoc,
   IngotActionBarDoc,
+  IngotActiveFiltersDoc,
   IngotAppFrameDoc,
   IngotAttentionPanelDoc,
   IngotAvatarDoc,
@@ -185,6 +189,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   IngotComboboxDoc,
   IngotConfirmDoc,
   IngotCountPillDoc,
+  IngotDateRangeFilterDoc,
   IngotDescriptionListDoc,
   IngotDisclosureDoc,
   IngotDrawerDoc,
@@ -217,6 +222,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   IngotPopoverDoc,
   IngotProviderDoc,
   IngotRadioGroupDoc,
+  IngotRangeFilterDoc,
   IngotRowActionsDoc,
   IngotSearchInputDoc,
   IngotSectionDoc,

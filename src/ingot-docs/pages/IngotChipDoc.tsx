@@ -14,7 +14,9 @@ export const IngotChipDoc: IngotDocMeta = {
   // tokens now, instead of being left to the browser.
   // 1.2 (KAN-963) - --border-strong darkens to reach the 3:1 the
   // accessibility page promises for a control's outline.
-  version: "1.3",
+  // 1.4 - a toggle chip takes an optional `count`, drawn muted after the
+  // label and read as part of its name.
+  version: "1.4",
   tag: ".chip",
   tokens: [
     "--surface",
