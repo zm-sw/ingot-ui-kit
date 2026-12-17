@@ -367,8 +367,8 @@ export const IngotSortableList = forwardRef<
                 </button>
               )}
               {onToggleVisible != null && (
-                // TODO(v2.3 integration): size="sm"
                 <IngotSwitch
+                  size="sm"
                   checked={shown}
                   onChange={(next) => onToggleVisible(item.value, next)}
                   label={

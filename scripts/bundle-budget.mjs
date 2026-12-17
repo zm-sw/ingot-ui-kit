@@ -64,8 +64,12 @@ const DIST = join(process.cwd(), "dist", "assets");
  * list and the column picker rebuilt on it (measured against the previous
  * commit: 376.9 -> 388.6 kB). The kit's components do ship in this chunk
  * (the doc shell imports the barrel), so component code lands here.
+ *
+ * Raised by 18 for the rest of v2.3.0 on top of it — the menu submenu, the
+ * small switch, icon segments, the filter primitives and the tabbed modal
+ * with the bulk confirm (measured together: 376.9 -> 401.0 kB).
  */
-const ENTRY_KB = 392;
+const ENTRY_KB = 410;
 /**
  * Every JavaScript chunk together, including the ones loaded on demand.
  *
@@ -110,7 +114,11 @@ const ENTRY_KB = 392;
 //
 // Raised by 20 with the entry chunk above, for the same table and sortable
 // list change (measured: 1261.5 -> 1279.3 kB), keeping ~16 kB of room.
-const TOTAL_JS_KB = 1295;
+//
+// Raised by 85 for the whole v2.3.0 batch (measured: 1261.5 -> 1362.2 kB):
+// three new filter pages, the bulk confirm page and the demos re-splitting
+// around shared chip and button code; ~18 kB of room kept.
+const TOTAL_JS_KB = 1380;
 const CSS_KB = 90;
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
