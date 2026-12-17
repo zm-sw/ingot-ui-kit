@@ -1,8 +1,21 @@
-import { useCallback, useId, useRef, type JSX, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useMemo,
+  useRef,
+  type JSX,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
+import { cx } from "./cx";
+import { IngotCallout } from "./IngotCallout";
+import { IngotTabs } from "./IngotTabs";
 import { ModalDepthProvider } from "./ModalDepthContext";
 import { OverlayHeader } from "./OverlayHeader";
+import type { IngotSize } from "./vocabulary";
 import { useModalLayer } from "./modalLayer";
 import {
   trapOverlayTab,
@@ -65,6 +78,67 @@ type IngotModalClose =
     }
   | { onClose?: undefined; closeLabel?: undefined };
 
+/**
+ * One scope of a dialog with tabs — "for the whole shop" next to "my view".
+ */
+export interface IngotModalTab {
+  /** Tab key — the value of `activeTab` / `onTabChange` (and the caller's URL). */
+  key: string;
+  /** Label, 1–2 words, supplied translated. */
+  label: string;
+  /**
+   * The operator may look but not change. The tab shows a lock and the
+   * body opens with `readOnlyHint`. The kit does NOT disable the caller's
+   * inputs — it cannot know them; the caller disables them, reading the
+   * flag from its own `tabs` or from `useIngotModalTab()`.
+   */
+  readOnly?: boolean;
+  /** Why the tab is read-only, in words — shown at the top of the body. */
+  readOnlyHint?: ReactNode;
+  /** Record count in the scope — drawn next to the label. */
+  count?: number;
+}
+
+/**
+ * Tabs in the header. All four or none: a tab list needs its active key,
+ * its switch and the name a screen reader announces for it.
+ */
+type IngotModalTabs =
+  | {
+      tabs: readonly IngotModalTab[];
+      /** Key of the active tab. Controlled — the caller may keep it in the URL. */
+      activeTab: string;
+      onTabChange: (key: string) => void;
+      /** Translated `aria-label` of the tab list. */
+      tabsLabel: string;
+    }
+  | {
+      tabs?: undefined;
+      activeTab?: undefined;
+      onTabChange?: undefined;
+      tabsLabel?: undefined;
+    };
+
+/** What the body of a tabbed dialog may read about the tab it renders. */
+export interface IngotModalTabState {
+  key: string;
+  readOnly: boolean;
+}
+
+const ModalTabContext = createContext<IngotModalTabState | null>(null);
+
+/**
+ * The active tab of the nearest tabbed `IngotModal`, `null` outside one.
+ * A form deep in the body reads `readOnly` here to disable its inputs
+ * without the flag being threaded through every component in between.
+ */
+export function useIngotModalTab(): IngotModalTabState | null {
+  return useContext(ModalTabContext);
+}
+
+/** Named panel widths; `width` in px wins over them. */
+const SIZE: Record<Extract<IngotSize, "md" | "lg">, number> = { md: 480, lg: 820 };
+
 /** The dim backdrop, and the veil that blurs and desaturates the page instead. */
 const BACKDROP = {
   dim: "bg-black/40",
@@ -78,7 +152,14 @@ export function IngotModal({
   children,
   footer,
   closeLabel,
-  width = 480,
+  width,
+  size = "md",
+  layout = "single",
+  aside,
+  tabs,
+  activeTab,
+  onTabChange,
+  tabsLabel,
   bodyClassName = "p-4",
   busy = false,
   headless = false,
@@ -104,10 +185,23 @@ export function IngotModal({
    * Action bar under the content, separated by a line. Does not scroll
    * with the content (`sticky bottom-0`) — on a tall form "Save" would
    * otherwise be below the fold and the operator scrolls to find it.
+   *
+   * A function receives the active tab's key (`""` without tabs), so each
+   * scope can offer its own actions.
    */
-  footer?: ReactNode;
-  /** Maximum panel width in px. */
+  footer?: ReactNode | ((tab: string) => ReactNode);
+  /** Maximum panel width in px. Wins over `size` when both are given. */
   width?: number;
+  /** Named width: `md` 480 px (default), `lg` 820 px for settings and split dialogs. */
+  size?: keyof typeof SIZE;
+  /**
+   * `split` puts `aside` — a list, ~280 px, scrolling on its own — left of
+   * the body, which scrolls separately; header and footer stay put.
+   * `single` is the plain body.
+   */
+  layout?: "single" | "split";
+  /** The list pane of the `split` layout. Ignored by `single`. */
+  aside?: ReactNode;
   /**
    * Classes of the content wrapper. The default `p-4` suits forms; a
    * two-column layout where each column carries its own padding and the
@@ -132,13 +226,27 @@ export function IngotModal({
   backdrop?: keyof typeof BACKDROP;
   /** `data-testid` of the overlay; the panel gets `${testId}-panel`. */
   testId?: string;
-} & IngotModalClose): JSX.Element {
+} & IngotModalClose &
+  IngotModalTabs): JSX.Element {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   // The last opened dialog lies on top — a fixed ``z-50`` on all of them
   // let the DOM order decide, which does not follow the opening order.
   const layer = useModalLayer();
   const subtitleId = `${titleId}-sub`;
+  const panelId = `${titleId}-tabpanel`;
+  const split = layout === "split";
+  const active =
+    tabs === undefined
+      ? undefined
+      : (tabs.find((tab) => tab.key === activeTab) ?? tabs[0]);
+  const tabState = useMemo<IngotModalTabState | null>(
+    () =>
+      active === undefined
+        ? null
+        : { key: active.key, readOnly: active.readOnly === true },
+    [active],
+  );
 
   useOverlayFocusReturn();
   useOverlayScrollLock();
@@ -164,6 +272,20 @@ export function IngotModal({
     [requestClose],
   );
 
+  // The body is the tab panel the tab list's `aria-controls` points at.
+  const tabPanel =
+    active === undefined
+      ? {}
+      : { id: panelId, role: "tabpanel", "aria-label": active.label };
+  const readOnlyHint =
+    active?.readOnly && active.readOnlyHint !== undefined ? (
+      <div className="mb-4" data-testid={testId ? `${testId}-readonly` : undefined}>
+        <IngotCallout>{active.readOnlyHint}</IngotCallout>
+      </div>
+    ) : null;
+  const footerContent =
+    typeof footer === "function" ? footer(active?.key ?? "") : footer;
+
   return createPortal(
     // The backdrop is a mouse convenience; the keyboard path is ESC and the
     // close button, both measured in tests/IngotModal.test.tsx.
@@ -188,8 +310,14 @@ export function IngotModal({
         aria-labelledby={titleId}
         aria-describedby={subtitle === undefined ? undefined : subtitleId}
         tabIndex={-1}
-        style={{ maxWidth: width }}
-        className="max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
+        style={{ maxWidth: width ?? SIZE[size] }}
+        // Split: the panes scroll, the panel does not — the list and the
+        // detail each keep their place while the other one moves.
+        className={
+          split
+            ? "flex max-h-[90dvh] w-full animate-ingot-scale-in flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
+            : "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
+        }
         data-testid={testId ? `${testId}-panel` : undefined}
       >
         {headless ? (
@@ -212,18 +340,66 @@ export function IngotModal({
             onClose={onClose === undefined ? undefined : requestClose}
             closeLabel={closeLabel}
             closeDisabled={busy}
-            sticky
+            sticky={!split}
+            below={
+              tabs === undefined ? undefined : (
+                <IngotTabs
+                  items={tabs.map((tab) => ({
+                    key: tab.key,
+                    label: tab.label,
+                    count: tab.count,
+                    icon: tab.readOnly ? "lock" : undefined,
+                  }))}
+                  value={active?.key ?? ""}
+                  onChange={onTabChange}
+                  label={tabsLabel}
+                  panelId={panelId}
+                  testId={testId ? `${testId}-tabs` : undefined}
+                />
+              )
+            }
             testId={testId}
           />
         )}
         <ModalDepthProvider>
-          <div className={bodyClassName}>{children}</div>
-          {footer !== undefined && (
+          <ModalTabContext.Provider value={tabState}>
+            {split ? (
+              <div
+                className="flex min-h-0 flex-1 flex-col sm:flex-row"
+                {...tabPanel}
+              >
+                {aside !== undefined && (
+                  <div
+                    className="max-h-[40%] shrink-0 overflow-y-auto border-b border-border sm:max-h-none sm:w-[280px] sm:border-b-0 sm:border-r"
+                    data-testid={testId ? `${testId}-aside` : undefined}
+                  >
+                    {aside}
+                  </div>
+                )}
+                <div
+                  className={cx("min-w-0 flex-1 overflow-y-auto", bodyClassName)}
+                  data-testid={testId ? `${testId}-detail` : undefined}
+                >
+                  {readOnlyHint}
+                  {children}
+                </div>
+              </div>
+            ) : (
+              <div className={bodyClassName} {...tabPanel}>
+                {readOnlyHint}
+                {children}
+              </div>
+            )}
+          </ModalTabContext.Provider>
+          {footerContent !== undefined && (
             <div
-              className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3"
+              className={cx(
+                split ? "shrink-0" : "sticky bottom-0 z-10",
+                "flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3",
+              )}
               data-testid={testId ? `${testId}-footer` : undefined}
             >
-              {footer}
+              {footerContent}
             </div>
           )}
         </ModalDepthProvider>

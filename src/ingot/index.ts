@@ -98,6 +98,11 @@ export {
 } from "./IngotBadge";
 export { IngotForm } from "./IngotForm";
 export { IngotModal } from "./IngotModal";
+export {
+  useIngotModalTab,
+  type IngotModalTab,
+  type IngotModalTabState,
+} from "./IngotModal";
 export { IngotDrawer } from "./IngotDrawer";
 export { IngotToast, toast, type IngotToastOptions } from "./IngotToast";
 export {
@@ -125,6 +130,12 @@ export {
   MAX_MODAL_LAYER,
 } from "./modalLayer";
 export { IngotConfirm, useConfirmVeto } from "./IngotConfirm";
+export {
+  IngotBulkConfirm,
+  type IngotBulkItem,
+  type IngotBulkSkippedItem,
+  type IngotBulkResult,
+} from "./IngotBulkConfirm";
 export {
   IngotTable,
   type IngotColumn,

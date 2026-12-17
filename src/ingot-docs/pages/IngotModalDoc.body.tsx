@@ -82,6 +82,78 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "size",
+      type: '"md" | "lg"',
+      required: false,
+      note: {
+        cs: "Pojmenovaná šířka: md 480 px (výchozí), lg 820 px pro nastavení a rozdělený dialog. Je-li dané i width, vyhrává width.",
+        en: "A named width: md 480 px (default), lg 820 px for settings and split dialogs. When width is given too, width wins.",
+      },
+    },
+    {
+      name: "footer",
+      type: "ReactNode | ((tab: string) => ReactNode)",
+      required: false,
+      note: {
+        cs: "Lišta akcí pod obsahem, nescrolluje s ním. Funkce dostane klíč aktivního tabu (bez tabů prázdný řetězec), takže každý rozsah může mít vlastní akce.",
+        en: "The action bar under the content; it does not scroll with it. A function receives the active tab's key (an empty string without tabs), so each scope can offer its own actions.",
+      },
+    },
+    {
+      name: "layout",
+      type: '"single" | "split"',
+      required: false,
+      note: {
+        cs: "split dá vlevo panel aside (seznam, ~280 px, vlastní posuv) a vpravo detail, který se posouvá zvlášť; hlavička a patička stojí. Výchozí single.",
+        en: "split puts the aside pane (a list, ~280 px, scrolling on its own) left of the detail, which scrolls separately; header and footer stay put. Defaults to single.",
+      },
+    },
+    {
+      name: "aside",
+      type: "ReactNode",
+      required: false,
+      note: {
+        cs: "Seznamový panel rozložení split. V single se nepoužije.",
+        en: "The list pane of the split layout. Ignored by single.",
+      },
+    },
+    {
+      name: "tabs",
+      type: "readonly IngotModalTab[]",
+      required: false,
+      note: {
+        cs: "Taby v hlavičce pod titulkem — rozsahy téhož nastavení („pro celý obchod“, „můj pohled“). Jen spolu s activeTab, onTabChange a tabsLabel.",
+        en: 'Tabs in the header under the title — scopes of the same settings ("for the whole shop", "my view"). Only together with activeTab, onTabChange and tabsLabel.',
+      },
+    },
+    {
+      name: "activeTab",
+      type: "string",
+      required: false,
+      note: {
+        cs: "Klíč aktivního tabu. Řízený zvenčí, volající ho smí držet v URL.",
+        en: "Key of the active tab. Controlled from outside; the caller may keep it in the URL.",
+      },
+    },
+    {
+      name: "onTabChange",
+      type: "(key: string) => void",
+      required: false,
+      note: {
+        cs: "Přepnutí tabu.",
+        en: "Switches the tab.",
+      },
+    },
+    {
+      name: "tabsLabel",
+      type: "string",
+      required: false,
+      note: {
+        cs: "Přeložený aria-label seznamu tabů. S tabs povinný.",
+        en: "Translated aria-label of the tab list. Required with tabs.",
+      },
+    },
+    {
       name: "busy",
       type: "boolean",
       required: false,
@@ -127,6 +199,74 @@ const body: IngotDocBody = {
       },
     },
   ],
+  extraProps: [
+    {
+      name: "IngotModalTab",
+      note: {
+        cs: (
+          <>
+            Prvek pole <IngotCode>tabs</IngotCode>. Uvnitř těla vrací{" "}
+            <IngotCode>useIngotModalTab()</IngotCode> klíč a příznak{" "}
+            <IngotCode>readOnly</IngotCode> aktivního tabu.
+          </>
+        ),
+        en: (
+          <>
+            An element of the <IngotCode>tabs</IngotCode> array. Inside the body,{" "}
+            <IngotCode>useIngotModalTab()</IngotCode> returns the active tab&apos;s key
+            and its <IngotCode>readOnly</IngotCode> flag.
+          </>
+        ),
+      },
+      props: [
+        {
+          name: "key",
+          type: "string",
+          required: true,
+          note: {
+            cs: "Klíč tabu — hodnota activeTab / onTabChange.",
+            en: "Key of the tab — the value of activeTab / onTabChange.",
+          },
+        },
+        {
+          name: "label",
+          type: "string",
+          required: true,
+          note: {
+            cs: "Popisek na 1–2 slova, dodaný přeložený.",
+            en: "A 1–2 word label, supplied translated.",
+          },
+        },
+        {
+          name: "readOnly",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Jen ke čtení: tab nese zámek a tělo začne nápovědou readOnlyHint. Pole volajícího kit nezakáže — nezná je; zakáže je volající podle téhož příznaku.",
+            en: "Read-only: the tab carries a lock and the body opens with readOnlyHint. The kit does not disable the caller's inputs — it does not know them; the caller disables them from the same flag.",
+          },
+        },
+        {
+          name: "readOnlyHint",
+          type: "ReactNode",
+          required: false,
+          note: {
+            cs: "Proč je tab jen ke čtení — slovy, nahoře v těle.",
+            en: "Why the tab is read-only — in words, at the top of the body.",
+          },
+        },
+        {
+          name: "count",
+          type: "number",
+          required: false,
+          note: {
+            cs: "Počet záznamů v rozsahu, vedle popisku.",
+            en: "Record count of the scope, next to the label.",
+          },
+        },
+      ],
+    },
+  ],
   a11y: {
     cs: [
       <>
@@ -147,6 +287,11 @@ const body: IngotDocBody = {
       <>
         Ikona křížku je <IngotCode>aria-hidden</IngotCode>; popisek nese{" "}
         <IngotCode>aria-label</IngotCode> z <IngotCode>closeLabel</IngotCode>.
+      </>,
+      <>
+        Taby v hlavičce jsou <IngotCode>IngotTabs</IngotCode>: šipky, Home/End a tělo
+        dialogu jako <IngotCode>tabpanel</IngotCode>, na který taby míří. Zámek tabu jen
+        ke čtení je odečítači skrytý — stav říká slovy nápověda nahoře v těle.
       </>,
     ],
     en: [
@@ -169,6 +314,12 @@ const body: IngotDocBody = {
       <>
         The close icon is <IngotCode>aria-hidden</IngotCode>; the label comes from{" "}
         <IngotCode>closeLabel</IngotCode> via <IngotCode>aria-label</IngotCode>.
+      </>,
+      <>
+        Tabs in the header are <IngotCode>IngotTabs</IngotCode>: arrows, Home/End, and
+        the dialog body as the <IngotCode>tabpanel</IngotCode> the tabs point at. The
+        lock of a read-only tab is hidden from screen readers — the hint at the top of
+        the body says the state in words.
       </>,
     ],
   },

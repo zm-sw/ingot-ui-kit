@@ -69,6 +69,15 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "panelId",
+      type: "string",
+      required: false,
+      note: {
+        cs: "Id panelu, který volající kreslí jinde (tělo dialogu pod hlavičkou). Každý tab na něj míří přes aria-controls; s children se nepoužije.",
+        en: "Id of a panel the caller renders elsewhere (a dialog body under its header). Every tab points at it through aria-controls; ignored when children are given.",
+      },
+    },
+    {
       name: "testId",
       type: "string",
       required: false,
@@ -119,6 +128,15 @@ const body: IngotDocBody = {
           note: {
             cs: "Počet záznamů v pohledu — vykreslí se mono vedle popisku.",
             en: "Record count of the view — rendered in mono next to the label.",
+          },
+        },
+        {
+          name: "icon",
+          type: "IngotIconName",
+          required: false,
+          note: {
+            cs: "Ikona před popiskem, odečítači skrytá — stav, který ukazuje (zámek u pohledu jen ke čtení), musí zaznít i slovy poblíž.",
+            en: "A glyph before the label, hidden from screen readers — the state it shows (a lock on a read-only view) must also be said in words nearby.",
           },
         },
       ],
