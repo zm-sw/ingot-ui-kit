@@ -437,6 +437,30 @@ const GLYPHS = {
   ),
   "external-link": <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   "maximize": <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  // --- lists, tables and boards ---
+  "filter": <path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" />,
+  "pin": (
+    <>
+      <path d="M9 4h6l-1 6 3 3H7l3-3z" />
+      <path d="M12 13v8" />
+    </>
+  ),
+  "columns": (
+    <>
+      <rect x={3} y={4} width={18} height={16} rx={2} />
+      <path d="M9 4v16M15 4v16" />
+    </>
+  ),
+  "panel-right": (
+    <>
+      <rect x={3} y={4} width={18} height={16} rx={2} />
+      <path d="M15 4v16" />
+    </>
+  ),
+  "density-comfortable": <path d="M4 6h16M4 12h16M4 18h16" />,
+  "density-compact": <path d="M4 5h16M4 9.5h16M4 14h16M4 18.5h16" />,
+  "collapse": <path d="M8 4l4 4 4-4M8 20l4-4 4 4M5 12h14" />,
+  "expand": <path d="M8 8l4-4 4 4M8 16l4 4 4-4M12 4v16" />,
   "layers": (
     <>
       <path d="M12 3l9 5-9 5-9-5z" />
