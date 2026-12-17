@@ -2,6 +2,7 @@ import { useId, useRef, type JSX, type ReactNode } from "react";
 
 import { cx } from "./cx";
 import { IngotCountPill } from "./IngotCountPill";
+import { IngotIcon, type IngotIconName } from "./IngotIcon";
 
 /**
  * Switching views of the SAME record — spec Tabs v1.1.
@@ -29,6 +30,11 @@ export interface IngotTabItem {
   label: string;
   /** Record count in the view — drawn next to the label as a count pill. */
   count?: number;
+  /**
+   * Glyph before the label, hidden from screen readers — the state it
+   * shows (a lock on a read-only view) must also be said in words nearby.
+   */
+  icon?: IngotIconName;
 }
 
 export function IngotTabs({
@@ -37,6 +43,7 @@ export function IngotTabs({
   onChange,
   children,
   label,
+  panelId: externalPanelId,
   testId,
 }: {
   /** The views. At most 6 — more views is another page, not a tab. */
@@ -49,6 +56,12 @@ export function IngotTabs({
   children?: ReactNode;
   /** Translated ``aria-label`` of the tab list — the kit has no translations. */
   label?: string;
+  /**
+   * Id of a panel the caller renders elsewhere (a dialog body under its
+   * header). Every tab's `aria-controls` points at it; ignored when
+   * `children` are given, which render their own panel.
+   */
+  panelId?: string;
   /** `data-testid` of the tablist; a tab gets `${testId}-tab-${key}`. */
   testId?: string;
 }): JSX.Element {
@@ -115,13 +128,13 @@ export function IngotTabs({
               type="button"
               role="tab"
               aria-selected={active}
-              aria-controls={children === undefined ? undefined : panelId}
+              aria-controls={children === undefined ? externalPanelId : panelId}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(item.key)}
               className={cx(
                 "-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm",
                 // A label never wraps: a narrow bar scrolls sideways instead
-                // of breaking "Nová nabídka" over two lines (KAN-2687).
+                // of breaking a two-word label over two lines (KAN-2687).
                 // Vertical only — tabs stand 4 px apart.
                 "touch-target-y",
                 // The ring is on the tab, not on the bar: the roving
@@ -134,6 +147,7 @@ export function IngotTabs({
               )}
               data-testid={testId ? `${testId}-tab-${item.key}` : undefined}
             >
+              {item.icon !== undefined && <IngotIcon name={item.icon} size={14} />}
               {item.label}
               {/* The count comes from the kit's own pill rather than from a
                   span of its own: it is the same element a section heading

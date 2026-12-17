@@ -20,7 +20,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useModalDepth } from "@/ingot";
-import { IngotModal } from "@/ingot";
+import { IngotModal, useIngotModalTab } from "@/ingot";
 
 function DepthProbe() {
   return <span data-testid="depth">{useModalDepth()}</span>;
@@ -332,5 +332,200 @@ describe("IngotModal — backdrop", () => {
     const veil = screen.getByTestId("veil").className;
     expect(veil).toContain("backdrop-blur-[5px]");
     expect(veil).not.toContain("bg-black/40");
+  });
+});
+
+describe("IngotModal — tabs, layout and size", () => {
+  const TABS = [
+    {
+      key: "shop",
+      label: "Obchod",
+      readOnly: true,
+      readOnlyHint: "Jen správce",
+    },
+    { key: "mine", label: "Můj pohled", count: 3 },
+  ];
+
+  function Tabbed({
+    onTab = () => {},
+    footer,
+  }: {
+    onTab?: (key: string) => void;
+    footer?: (tab: string) => React.ReactNode;
+  }) {
+    const [tab, setTab] = useState("mine");
+    return (
+      <IngotModal
+        title="Nastavení"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        tabs={TABS}
+        activeTab={tab}
+        onTabChange={(key) => {
+          onTab(key);
+          setTab(key);
+        }}
+        tabsLabel="Rozsah"
+        footer={footer}
+        testId="tabbed"
+      >
+        <TabProbe />
+      </IngotModal>
+    );
+  }
+
+  function TabProbe() {
+    const tab = useIngotModalTab();
+    return (
+      <span data-testid="tab-state">{tab ? `${tab.key}:${tab.readOnly}` : "none"}</span>
+    );
+  }
+
+  it("renders the tabs in the header and switches through onTabChange", () => {
+    const onTab = vi.fn();
+    render(<Tabbed onTab={onTab} />);
+    const list = screen.getByRole("tablist", { name: "Rozsah" });
+    expect(list.closest("header")).not.toBeNull();
+    expect(screen.getByRole("tab", { name: /Můj pohled/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /Obchod/ }));
+    expect(onTab).toHaveBeenCalledWith("shop");
+    expect(screen.getByRole("tab", { name: /Obchod/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByTestId("tab-state")).toHaveTextContent("shop:true");
+  });
+
+  it("the body is the tab panel the tabs control", () => {
+    render(<Tabbed />);
+    const panel = screen.getByRole("tabpanel", { name: "Můj pohled" });
+    expect(screen.getByRole("tab", { name: /Obchod/ })).toHaveAttribute(
+      "aria-controls",
+      panel.id,
+    );
+    expect(panel).toContainElement(screen.getByTestId("tab-state"));
+  });
+
+  it("a read-only tab shows a lock and the hint at the top of the body", () => {
+    render(<Tabbed />);
+    const shop = screen.getByTestId("tabbed-tabs-tab-shop");
+    const mine = screen.getByTestId("tabbed-tabs-tab-mine");
+    expect(shop.querySelector("svg")).not.toBeNull();
+    expect(mine.querySelector("svg")).toBeNull();
+    expect(screen.queryByTestId("tabbed-readonly")).toBeNull();
+    expect(screen.getByTestId("tab-state")).toHaveTextContent("mine:false");
+
+    fireEvent.click(shop);
+    expect(screen.getByTestId("tabbed-readonly")).toHaveTextContent("Jen správce");
+    const panel = screen.getByRole("tabpanel");
+    expect(panel.firstElementChild).toBe(screen.getByTestId("tabbed-readonly"));
+  });
+
+  it("a footer function receives the active tab", () => {
+    const footer = vi.fn((tab: string) => <span data-testid="foot">{tab}</span>);
+    render(<Tabbed footer={footer} />);
+    expect(screen.getByTestId("foot")).toHaveTextContent("mine");
+    fireEvent.click(screen.getByRole("tab", { name: /Obchod/ }));
+    expect(screen.getByTestId("foot")).toHaveTextContent("shop");
+    expect(footer).toHaveBeenLastCalledWith("shop");
+  });
+
+  it("a footer function without tabs receives an empty key", () => {
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        footer={(tab) => <span data-testid="foot">[{tab}]</span>}
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("foot")).toHaveTextContent("[]");
+  });
+
+  it("the split layout renders the aside next to the detail, each scrolling", () => {
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        layout="split"
+        aside={<p>seznam</p>}
+        footer={<span>akce</span>}
+        testId="split"
+      >
+        <p>detail</p>
+      </IngotModal>,
+    );
+    const aside = screen.getByTestId("split-aside");
+    const detail = screen.getByTestId("split-detail");
+    expect(aside).toHaveTextContent("seznam");
+    expect(detail).toHaveTextContent("detail");
+    expect(aside.className).toContain("overflow-y-auto");
+    expect(detail.className).toContain("overflow-y-auto");
+    expect(screen.getByTestId("split-panel").className).toContain("overflow-hidden");
+    expect(screen.getByTestId("split-footer").className).not.toContain("sticky");
+  });
+
+  it("size picks a named width and width wins over it", () => {
+    const { unmount } = render(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={vi.fn()} size="lg" testId="lg">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("lg-panel").style.maxWidth).toBe("820px");
+    unmount();
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        size="lg"
+        width={600}
+        testId="both"
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("both-panel").style.maxWidth).toBe("600px");
+  });
+
+  it("without the new props it renders as before", () => {
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        footer={<span>akce</span>}
+        testId="plain"
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    const panel = screen.getByTestId("plain-panel");
+    expect(panel.style.maxWidth).toBe("480px");
+    expect(panel.className).toBe(
+      "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none",
+    );
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("tabpanel")).toBeNull();
+    // Header, body, footer — and nothing in between.
+    expect([...panel.children].map((child) => child.tagName)).toEqual([
+      "HEADER",
+      "DIV",
+      "DIV",
+    ]);
+    expect(panel.querySelector("header")?.className).toBe(
+      "flex items-start gap-2.5 border-b border-border bg-surface px-4 py-3 sticky top-0 z-10",
+    );
+    expect(panel.children[1].className).toBe("p-4");
+    expect(panel.children[1].attributes).toHaveLength(1);
+    expect(screen.getByTestId("plain-footer").className).toBe(
+      "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3",
+    );
   });
 });

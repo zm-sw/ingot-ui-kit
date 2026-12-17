@@ -33,6 +33,7 @@ import { IngotAttentionPanelDoc } from "@/ingot-docs/pages/IngotAttentionPanelDo
 import { IngotAvatarDoc } from "@/ingot-docs/pages/IngotAvatarDoc";
 import { IngotBadgeDoc } from "@/ingot-docs/pages/IngotBadgeDoc";
 import { IngotBreadcrumbsDoc } from "@/ingot-docs/pages/IngotBreadcrumbsDoc";
+import { IngotBulkConfirmDoc } from "@/ingot-docs/pages/IngotBulkConfirmDoc";
 import { IngotCalloutDoc } from "@/ingot-docs/pages/IngotCalloutDoc";
 import { IngotCheckboxDoc } from "@/ingot-docs/pages/IngotCheckboxDoc";
 import { IngotChipDoc } from "@/ingot-docs/pages/IngotChipDoc";
@@ -175,6 +176,7 @@ export const INGOT_DOC_PAGES: readonly IngotDocMeta[] = [
   IngotAvatarDoc,
   IngotBadgeDoc,
   IngotBreadcrumbsDoc,
+  IngotBulkConfirmDoc,
   ButtonDoc,
   IngotCalloutDoc,
   CardDoc,

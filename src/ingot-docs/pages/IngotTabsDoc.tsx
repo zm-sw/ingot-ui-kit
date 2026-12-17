@@ -29,7 +29,9 @@ export const IngotTabsDoc: IngotDocMeta = {
   // tokens now, instead of being left to the browser.
   // 1.4 (KAN-2687) - labels never wrap; a bar too narrow for its tabs
   // scrolls sideways.
-  version: "1.4",
+  // 1.5 - optional `icon` on a tab and `panelId` for a panel rendered
+  // elsewhere, so a dialog can carry tabs in its header.
+  version: "1.5",
   tag: ".tabs",
   tokens: ["--border", "--ink", "--ink-3", "--surface-2", "--font-mono"],
   classNameNote: {

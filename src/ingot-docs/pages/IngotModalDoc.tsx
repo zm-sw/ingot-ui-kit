@@ -22,7 +22,10 @@ export const IngotModalDoc: IngotDocMeta = {
   // 1.10 (KAN-2671) - optional props only: `busy` holds every way out while a
   // save runs, a dialog without `onClose` cannot be dismissed, `role`,
   // `headless` for a caller that draws its own header, and the `veil` backdrop.
-  version: "1.10",
+  // 1.11 - optional props only: tabs in the header with read-only scopes,
+  // `footer` as a function of the active tab, the `split` layout with a
+  // list pane, and `size` as a named width.
+  version: "1.11",
   tag: ".modal",
   tokens: [
     "--surface",

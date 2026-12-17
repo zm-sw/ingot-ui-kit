@@ -24,6 +24,7 @@ export function OverlayHeader({
   closeLabel,
   closeDisabled = false,
   sticky = false,
+  below,
   testId,
 }: {
   title: ReactNode;
@@ -46,6 +47,12 @@ export function OverlayHeader({
    * Drawer: the body scrolls, the header is a fixed flex row.
    */
   sticky?: boolean;
+  /**
+   * A full-width row under the title and the close button — the modal's
+   * tabs. Its bottom edge overlaps the header's border, so a tab list's
+   * own underline does not draw a second line.
+   */
+  below?: ReactNode;
   /** Base test id of the overlay; parts get `-subtitle` and `-close`. */
   testId?: string;
 }): JSX.Element {
@@ -54,6 +61,7 @@ export function OverlayHeader({
       className={cx(
         "flex items-start gap-2.5 border-b border-border bg-surface px-4 py-3",
         sticky ? "sticky top-0 z-10" : "shrink-0",
+        below !== undefined && "flex-wrap pb-0",
       )}
     >
       <div className="min-w-0 flex-1">
@@ -80,6 +88,7 @@ export function OverlayHeader({
           <IngotIcon name="close" size={14} />
         </IconButton>
       )}
+      {below !== undefined && <div className="-mb-px basis-full">{below}</div>}
     </header>
   );
 }
