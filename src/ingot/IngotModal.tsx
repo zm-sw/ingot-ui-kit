@@ -370,7 +370,7 @@ export function IngotModal({
               >
                 {aside !== undefined && (
                   <div
-                    className="max-h-[40%] shrink-0 overflow-y-auto border-b border-border sm:max-h-none sm:w-[280px] sm:border-b-0 sm:border-r"
+                    className="max-h-[36dvh] shrink-0 overflow-y-auto border-b border-border sm:max-h-none sm:w-[280px] sm:border-b-0 sm:border-r"
                     data-testid={testId ? `${testId}-aside` : undefined}
                   >
                     {aside}

@@ -303,7 +303,7 @@ export const IngotSortableList = forwardRef<
                 "flex items-center gap-2 border-b border-border px-1.5 py-1 last:border-b-0",
                 item.selected === true && "bg-accent-bg",
                 drag !== null && drag.from === index && "opacity-50",
-                drag !== null && drag.from !== index && drag.to === index && "bg-accent-bg",
+                drag !== null && drag.from !== index && drag.to === index && canMove(drag.from, index) && "bg-accent-bg",
               )}
               data-testid={rowTestId}
             >
