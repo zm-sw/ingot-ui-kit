@@ -58,8 +58,14 @@ const DIST = join(process.cwd(), "dist", "assets");
  * the search reads, as described above) and the one dictionary sentence
  * the sortable list says itself; the components, their demos and their
  * page bodies are on-demand chunks.
+ *
+ * Raised by 10 for the list-screen filters (active-filter row, number and
+ * date range filters, the chip count), measured against dev: 376.9 ->
+ * 382.9 kB. What grew is again the three pages' metadata the search reads,
+ * plus shared code Rollup now hoists here because more chunks use it; the
+ * components, demos and page bodies stay on demand.
  */
-const ENTRY_KB = 380;
+const ENTRY_KB = 390;
 /**
  * Every JavaScript chunk together, including the ones loaded on demand.
  *
@@ -101,7 +107,12 @@ const ENTRY_KB = 380;
 // Raised by 30 for the sortable list, the multi-value picker and their doc
 // pages (measured against main: 1233.0 -> 1258.3 kB), keeping the same
 // ~20 kB room for the Node 22 / Node 24 spread.
-const TOTAL_JS_KB = 1275;
+//
+// Raised by 50 for the list-screen filters, their three doc pages and four
+// demos (measured against dev: 1261.5 -> 1303.3 kB). Much of the growth is
+// the demo chunks re-splitting around the newly shared chip and button
+// code, not new code; the same ~20 kB room is kept.
+const TOTAL_JS_KB = 1325;
 const CSS_KB = 90;
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
