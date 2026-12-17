@@ -192,5 +192,6 @@ describe("IngotBulkConfirm — the result", () => {
     const dialog = screen.getByRole("dialog");
     rerender(<IngotBulkConfirm {...props} result={RESULT} />);
     expect(screen.getByRole("dialog")).toBe(dialog);
+    expect(screen.getByTestId("bulk-dismiss")).toHaveFocus();
   });
 });

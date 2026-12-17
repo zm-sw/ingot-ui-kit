@@ -58,8 +58,14 @@ const DIST = join(process.cwd(), "dist", "assets");
  * the search reads, as described above) and the one dictionary sentence
  * the sortable list says itself; the components, their demos and their
  * page bodies are on-demand chunks.
+ *
+ * Raised by 5 for the tabbed and split dialog and the bulk confirmation
+ * (measured against dev: 376.9 -> 380.7 kB). The doc web's own dialogs
+ * are IngotModal, so the dialog lives in this chunk and now brings the
+ * tabs and the callout it draws in its header and body; the rest is the
+ * new page's metadata.
  */
-const ENTRY_KB = 380;
+const ENTRY_KB = 385;
 /**
  * Every JavaScript chunk together, including the ones loaded on demand.
  *
@@ -101,7 +107,11 @@ const ENTRY_KB = 380;
 // Raised by 30 for the sortable list, the multi-value picker and their doc
 // pages (measured against main: 1233.0 -> 1258.3 kB), keeping the same
 // ~20 kB room for the Node 22 / Node 24 spread.
-const TOTAL_JS_KB = 1275;
+//
+// Raised by 35 for the tabbed and split dialog, the bulk confirmation and
+// their doc pages and demos (measured against dev: 1261.5 -> 1291.2 kB),
+// keeping the same ~20 kB room.
+const TOTAL_JS_KB = 1310;
 const CSS_KB = 90;
 
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;

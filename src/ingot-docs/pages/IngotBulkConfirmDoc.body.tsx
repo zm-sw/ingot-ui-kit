@@ -316,8 +316,8 @@ const body: IngotDocBody = {
       </>,
       <>
         Během akce je potvrzovací tlačítko ve stavu načítání a dialog nejde zavřít.
-        Výsledek se ukáže v téže skořápce; souhrn s vynechanými záznamy se ohlásí jako
-        upozornění.
+        Výsledek se ukáže v téže skořápce a fokus přejde na jeho tlačítko; souhrn s
+        vynechanými záznamy se ohlásí jako upozornění.
       </>,
     ],
     en: [
@@ -331,8 +331,8 @@ const body: IngotDocBody = {
       </>,
       <>
         While the action runs the confirm button shows its loading state and the dialog
-        cannot be closed. The result appears in the same shell; a summary with skipped
-        records is announced as an alert.
+        cannot be closed. The result appears in the same shell and focus moves to its
+        button; a summary with skipped records is announced as an alert.
       </>,
     ],
   },

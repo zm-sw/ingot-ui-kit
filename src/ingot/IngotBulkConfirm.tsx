@@ -1,4 +1,12 @@
-import { useCallback, useId, useState, type JSX, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode,
+} from "react";
 
 import { Button } from "./Button";
 import { IngotCallout } from "./IngotCallout";
@@ -168,6 +176,14 @@ export function IngotBulkConfirm({
     }
   }, [onConfirm]);
 
+  // The confirm button that held focus is gone once the result shows, so
+  // focus moves to the result's way out instead of falling to the page.
+  const dismissRef = useRef<HTMLButtonElement>(null);
+  const hasResult = result !== undefined;
+  useEffect(() => {
+    if (hasResult) dismissRef.current?.focus();
+  }, [hasResult]);
+
   // One shell for both phases: swapping dialogs would drop focus, re-run
   // the scroll lock and lift the result onto a new layer.
   const resultFooter = result !== undefined && (
@@ -183,6 +199,7 @@ export function IngotBulkConfirm({
         </Button>
       )}
       <Button
+        ref={dismissRef}
         variant="primary"
         size="sm"
         onClick={onClose}
