@@ -66,11 +66,11 @@ const body: IngotDocBody = {
     },
     {
       name: "items",
-      type: "readonly IngotMenuItem[]",
+      type: "readonly IngotMenuEntry[]",
       required: true,
       note: {
-        cs: "Položky v pořadí, v jakém se čtou.",
-        en: "The items in the order they are read.",
+        cs: "Položky v pořadí, v jakém se čtou. Každá je akce (IngotMenuItem), nebo vstup do podmenu (IngotMenuSubmenuItem).",
+        en: "The items in the order they are read. Each is an action (IngotMenuItem) or an entry into a submenu (IngotMenuSubmenuItem).",
       },
     },
     {
@@ -169,6 +169,33 @@ const body: IngotDocBody = {
             en: "A rule above the item — a group boundary, not decoration.",
           },
         },
+        {
+          name: "hint",
+          type: "ReactNode",
+          required: false,
+          note: {
+            cs: "Tlumený text na konci řádku: počet („3 z 5“), nebo u vypnuté položky důvod, proč nejde. Přeložený.",
+            en: "Muted text at the end of the row: a count (“3 of 5”), or on a disabled item the reason it is unavailable. Translated.",
+          },
+        },
+      ],
+    },
+    {
+      name: "IngotMenuSubmenuItem",
+      note: {
+        cs: "Vstup do podmenu — předává se v poli items i v children jiného vstupu. Má stejná pole jako IngotMenuItem kromě onSelect.",
+        en: "An entry into a submenu — passed in items or in another entry's children. It has the fields of IngotMenuItem except onSelect.",
+      },
+      props: [
+        {
+          name: "children",
+          type: "readonly IngotMenuEntry[]",
+          required: true,
+          note: {
+            cs: "Položky podmenu. Otevře se do strany najetím, kliknutím nebo šipkou vpravo; vstup sám žádnou akci nemá.",
+            en: "The submenu's items. It opens to the side on hover, click or ArrowRight; the entry itself runs no action.",
+          },
+        },
       ],
     },
   ],
@@ -193,6 +220,12 @@ const body: IngotDocBody = {
         Vypnutá položka zůstává vidět a hlásí se jako nedostupná. Zmizet by znamenalo
         přerovnat menu pod rukama.
       </>,
+      <>
+        Vstup do podmenu nese <IngotCode>aria-haspopup=&quot;menu&quot;</IngotCode> a{" "}
+        <IngotCode>aria-expanded</IngotCode>. Šipka vpravo podmenu otevře a přesune
+        fokus na jeho první položku; šipka vlevo a Escape ho zavřou a vrátí fokus na
+        vstup. Tab zavře celé menu.
+      </>,
     ],
     en: [
       <>
@@ -214,6 +247,12 @@ const body: IngotDocBody = {
         A disabled item stays visible and announces itself as unavailable. Disappearing
         would reshuffle the menu under the reader's hands.
       </>,
+      <>
+        A submenu entry carries <IngotCode>aria-haspopup=&quot;menu&quot;</IngotCode>{" "}
+        and <IngotCode>aria-expanded</IngotCode>. ArrowRight opens the submenu and moves
+        focus to its first item; ArrowLeft and Escape close it and put focus back on the
+        entry. Tab closes the whole menu.
+      </>,
     ],
   },
   i18n: {
@@ -232,14 +271,16 @@ const body: IngotDocBody = {
   limits: {
     cs: [
       <>
-        Bez vnořených podmenu a bez zaškrtávacích položek. Obojí je vlastní vzor s
-        vlastními pravidly klávesnice; přijde, až si o něj obrazovka řekne.
+        Bez zaškrtávacích položek — to je vlastní vzor s vlastními pravidly klávesnice;
+        přijde, až si o něj obrazovka řekne. Podmenu drží jednu úroveň rozumně: hlubší
+        vnoření se myší hledá špatně.
       </>,
     ],
     en: [
       <>
-        No nested submenus and no checkable items. Both are patterns of their own with
-        their own keyboard rules; they arrive when a screen asks for them.
+        No checkable items — that is a pattern of its own with its own keyboard rules;
+        it arrives when a screen asks for it. Keep submenus to one level: deeper nesting
+        is hard to follow with a mouse.
       </>,
     ],
   },

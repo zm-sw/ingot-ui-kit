@@ -63,6 +63,15 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "count",
+      type: "number",
+      required: false,
+      note: {
+        cs: "Jen u přepínače: kolik záznamů filtr nechá, tlumeně za textem („Čeká na doplatek 3“). Odečítač ho čte jako součást jména.",
+        en: "Toggle mode only: how many records the filter leaves, muted after the text (“Awaiting balance 3”). A screen reader reads it as part of the name.",
+      },
+    },
+    {
       name: "onRemove",
       type: "() => void",
       required: false,
@@ -209,8 +218,12 @@ const body: IngotDocBody = {
   limits: {
     cs: [
       <>
-        Chip nenese ikonu ani počet. Obojí je snadné dodat, až o to někdo požádá s
-        konkrétní obrazovkou — zatím by to byly dvě prázdné vlastnosti navíc.
+        Chip nenese ikonu. Je snadné ji dodat, až o to někdo požádá s konkrétní
+        obrazovkou — zatím by to byla prázdná vlastnost navíc.
+      </>,
+      <>
+        Počet (<IngotCode>count</IngotCode>) má jen přepínač. Odebratelný chip ukazuje,
+        co je vybrané, a číslo by tam nemělo co počítat.
       </>,
       <>
         Klávesnice mezi chipy nechodí šipkami: jsou to samostatná tlačítka, ne jedna
@@ -220,8 +233,12 @@ const body: IngotDocBody = {
     ],
     en: [
       <>
-        A chip carries neither an icon nor a count. Both are easy to add when somebody
-        asks with a concrete screen behind them — for now they would be two empty props.
+        A chip carries no icon. It is easy to add when somebody asks with a concrete
+        screen behind them — for now it would be an empty prop.
+      </>,
+      <>
+        Only a toggle takes a count (<IngotCode>count</IngotCode>). A removable chip
+        shows what is chosen, and a number there would have nothing to count.
       </>,
       <>
         Arrow keys do not walk between chips: they are separate buttons, not one choice

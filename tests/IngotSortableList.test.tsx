@@ -213,3 +213,124 @@ describe("IngotSortableList", () => {
     expect(ref.current?.tagName).toBe("OL");
   });
 });
+
+describe("IngotSortableList optional slots", () => {
+  it("moves a row with its up and down buttons and disables the edge ones", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    expect(screen.getByRole("button", { name: "Move PPL up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move Packeta down" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Move PPL down" }));
+    expect(order()).toEqual(["DPD", "PPL", "Packeta"]);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Move PPL down" }),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Move Packeta up" }));
+    expect(order()).toEqual(["DPD", "Packeta", "PPL"]);
+  });
+
+  it("draws no cross without removeLabel", () => {
+    render(
+      <IngotSortableList
+        items={CARRIERS}
+        onChange={() => {}}
+        label="Carrier order"
+        moveLabel={(label) => `Move ${label}`}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
+  it("neither removes nor hides a locked row, and a locked order does not move", () => {
+    const onToggleVisible = vi.fn();
+    render(
+      <IngotSortableList
+        items={[
+          { value: "ppl", label: "PPL", locked: true, lockedHint: "Always shown" },
+          { value: "dpd", label: "DPD", lockedOrder: true },
+          { value: "packeta", label: "Packeta" },
+        ]}
+        onChange={() => {}}
+        label="Carrier order"
+        moveLabel={(label) => `Move ${label}`}
+        removeLabel={(label) => `Remove ${label}`}
+        onToggleVisible={onToggleVisible}
+        testId="c"
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Remove PPL" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Remove DPD" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Locked" })).toBeInTheDocument();
+    expect(screen.getByTestId("c-toggle-ppl")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("c-toggle-ppl"));
+    expect(onToggleVisible).not.toHaveBeenCalled();
+
+    expect(screen.getByRole("button", { name: "Move DPD" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move DPD up" })).toBeDisabled();
+    // Packeta would push DPD down, so it cannot move past it.
+    expect(screen.getByRole("button", { name: "Move Packeta up" })).toBeDisabled();
+  });
+
+  it("reports the visibility switch and mutes a hidden row without striking it", () => {
+    const onToggleVisible = vi.fn();
+    render(
+      <IngotSortableList
+        items={[
+          { value: "ppl", label: "PPL" },
+          { value: "dpd", label: "DPD", visible: false },
+        ]}
+        onChange={() => {}}
+        label="Carrier order"
+        moveLabel={(label) => `Move ${label}`}
+        onToggleVisible={onToggleVisible}
+      />,
+    );
+
+    const hiddenSwitch = screen.getByRole("switch", { name: "Show DPD" });
+    expect(hiddenSwitch).toHaveAttribute("aria-checked", "false");
+    const hiddenLabel = screen.getByText("DPD");
+    expect(hiddenLabel).toHaveClass("text-ink-3");
+    expect(hiddenLabel.className).not.toMatch(/line-through/);
+    expect(screen.getByText("PPL")).toHaveClass("text-ink");
+
+    fireEvent.click(hiddenSwitch);
+    expect(onToggleVisible).toHaveBeenCalledWith("dpd", true);
+  });
+
+  it("carries aria-pressed on the pin and reports a selected row", () => {
+    const onTogglePinned = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <IngotSortableList
+        items={[
+          { value: "ppl", label: "PPL", pinned: true, selected: true, sub: "Next day" },
+          { value: "dpd", label: "DPD", color: "#f00", trailing: <span>extra</span> },
+        ]}
+        onChange={() => {}}
+        label="Carrier order"
+        moveLabel={(label) => `Move ${label}`}
+        onTogglePinned={onTogglePinned}
+        onSelect={onSelect}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Pin PPL" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const dpdPin = screen.getByRole("button", { name: "Pin DPD" });
+    expect(dpdPin).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(dpdPin);
+    expect(onTogglePinned).toHaveBeenCalledWith("dpd", true);
+
+    expect(screen.getAllByRole("listitem")[0]).toHaveAttribute("aria-current", "true");
+    expect(screen.getByText("Next day")).toBeInTheDocument();
+    expect(screen.getByText("extra")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("DPD"));
+    expect(onSelect).toHaveBeenCalledWith("dpd");
+  });
+});

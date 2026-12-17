@@ -16,9 +16,9 @@ import { useRef, useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { IngotMenu, type IngotMenuItem } from "@/ingot";
+import { IngotMenu, type IngotMenuEntry, type IngotMenuItem } from "@/ingot";
 
-function Harness({ items }: { items: readonly IngotMenuItem[] }) {
+function Harness({ items }: { items: readonly IngotMenuEntry[] }) {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   return (
@@ -187,5 +187,162 @@ describe("IngotMenu", () => {
     render(<Harness items={ITEMS} />);
     const menu = open();
     expect(within(menu).queryAllByRole("group")).toHaveLength(0);
+  });
+});
+
+describe("IngotMenu submenu", () => {
+  const moveReady = vi.fn();
+  const moveDone = vi.fn();
+  const NESTED: IngotMenuEntry[] = [
+    { key: "open", label: "Open detail", onSelect: vi.fn() },
+    {
+      key: "move",
+      label: "Move to",
+      children: [
+        { key: "ready", label: "Ready", hint: "3 of 5", onSelect: moveReady },
+        {
+          key: "blocked",
+          label: "Blocked",
+          hint: "None of the selected rows",
+          disabled: true,
+          onSelect: vi.fn(),
+        },
+        { key: "done", label: "Done", hint: "5 of 5", onSelect: moveDone },
+      ],
+    },
+    { key: "delete", label: "Delete", tone: "danger", onSelect: vi.fn() },
+  ];
+
+  function parentItem(menu: HTMLElement) {
+    return within(menu).getByRole("menuitem", { name: /Move to/ });
+  }
+
+  it("marks the entry as a closed popup and keeps its children out of the top level", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+
+    const parent = parentItem(menu);
+    expect(parent).toHaveAttribute("aria-haspopup", "menu");
+    expect(parent).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getAllByRole("menu")).toHaveLength(1);
+  });
+
+  it("ArrowRight opens the submenu and focuses its first enabled item", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(parentItem(menu));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+
+    const submenu = screen.getByRole("menu", { name: "Move to" });
+    expect(parentItem(menu)).toHaveAttribute("aria-expanded", "true");
+    expect(parentItem(menu)).toHaveAttribute("aria-controls", submenu.id);
+    expect(document.activeElement).toBe(
+      within(submenu).getByRole("menuitem", { name: /Ready/ }),
+    );
+  });
+
+  it("arrows inside the submenu skip a disabled child and stay inside it", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    const submenu = screen.getByRole("menu", { name: "Move to" });
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(
+      within(submenu).getByRole("menuitem", { name: /Done/ }),
+    );
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(
+      within(submenu).getByRole("menuitem", { name: /Ready/ }),
+    );
+  });
+
+  it("ArrowLeft closes the submenu and returns focus to its entry", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    expect(screen.queryByRole("menu", { name: "Move to" })).toBeNull();
+    expect(document.activeElement).toBe(parentItem(menu));
+    expect(parentItem(menu)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("Escape closes only the submenu, a second Escape closes the menu", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("menu", { name: "Move to" })).toBeNull();
+    expect(screen.getByRole("menu", { name: "Akce objednávky" })).toBeInTheDocument();
+    expect(document.activeElement).toBe(parentItem(menu));
+
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("selecting a child runs its action, closes everything and returns focus", () => {
+    moveDone.mockClear();
+    render(<Harness items={NESTED} />);
+    const menu = open();
+
+    fireEvent.click(parentItem(menu));
+    const submenu = screen.getByRole("menu", { name: "Move to" });
+    fireEvent.click(within(submenu).getByRole("menuitem", { name: /Done/ }));
+
+    expect(moveDone).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Akce" }));
+  });
+
+  it("a disabled child shows its reason and does nothing", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.click(parentItem(menu));
+    const submenu = screen.getByRole("menu", { name: "Move to" });
+
+    const blocked = within(submenu).getByRole("menuitem", { name: /Blocked/ });
+    expect(blocked).toHaveAttribute("aria-disabled", "true");
+    expect(blocked).toHaveTextContent("None of the selected rows");
+    fireEvent.click(blocked);
+    expect(screen.getByRole("menu", { name: "Move to" })).toBeInTheDocument();
+  });
+
+  it("renders a hint at the end of the row", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.click(parentItem(menu));
+    const submenu = screen.getByRole("menu", { name: "Move to" });
+
+    expect(within(submenu).getByText("3 of 5")).toBeInTheDocument();
+  });
+
+  it("hover opens the submenu without taking focus, and leaving closes it", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    const parent = parentItem(menu);
+
+    fireEvent.mouseEnter(parent.parentElement!);
+    expect(screen.getByRole("menu", { name: "Move to" })).toBeInTheDocument();
+    expect(document.activeElement).not.toBe(parent);
+
+    fireEvent.mouseLeave(parent.parentElement!);
+    expect(screen.queryByRole("menu", { name: "Move to" })).toBeNull();
+  });
+
+  it("Tab inside the submenu closes the whole menu", () => {
+    render(<Harness items={NESTED} />);
+    const menu = open();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 });

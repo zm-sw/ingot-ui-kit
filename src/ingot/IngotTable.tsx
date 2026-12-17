@@ -1,6 +1,8 @@
 import {
   Fragment,
+  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type JSX,
@@ -8,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { Button } from "./Button";
 import { cx } from "./cx";
 import { IngotCheckboxControl } from "./IngotCheckbox";
 import { eyebrowClass } from "./IngotEyebrow";
@@ -18,6 +21,7 @@ import {
   hiddenKeys,
   moveKey,
   orderedKeys,
+  pinnedFirst,
   type IngotTableLayout,
   type MoveTarget,
 } from "./tableLayout";
@@ -25,6 +29,9 @@ import {
 import { useIngotLabels } from "./IngotProvider";
 
 export type { IngotTableLayout } from "./tableLayout";
+
+/** `useLayoutEffect` in the browser, `useEffect` on the server (the doc web prerenders). */
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** A key cap in the footer's shortcut hint. Decoration — the words carry the meaning. */
 function Key({ children }: { children: ReactNode }): JSX.Element {
@@ -104,6 +111,20 @@ function Key({ children }: { children: ReactNode }): JSX.Element {
  *   them `opacity-0 group-hover:…`; that pattern is a trap for the
  *   keyboard.
  *
+ * ## v4 — larger lists
+ *
+ * - **Multi-column sort** (`sorts` + `onSortsChange`). Shift+click on a
+ *   header, or "Add as next sort" in its menu, appends the column as the
+ *   next key; a plain click still sorts by that column alone. With more
+ *   than one key each active header shows its place in the order. Only
+ *   the primary column carries `aria-sort` — ARIA allows one per table.
+ * - **Pinned columns** (`layout.pinned`). Stuck to the left edge while the
+ *   table scrolls sideways, with a divider after the last one; offsets are
+ *   measured from the rendered header cells.
+ * - **Select all matching** (`selectAllMatching`). With every visible row
+ *   selected, the bulk bar offers the whole result set — the caller owns
+ *   it, like the rest of the selection.
+ *
  * The kit has no i18n namespace of its own — `loadingLabel`,
  * `actionsLabel`, `selectAllLabel`, `selectRowLabel` and the content of
  * the empty state and the bulk bar arrive translated.
@@ -165,6 +186,27 @@ export interface IngotSort {
   dir: "asc" | "desc";
 }
 
+/**
+ * The "select all N matching" offer in the bulk bar. Every text arrives
+ * translated; the table only decides when to show it.
+ */
+export interface IngotTableSelectAllMatching {
+  /** How many records match the current filters, across all pages. */
+  total: number;
+  /** The caller has selected every matching record, not only the visible rows. */
+  selected: boolean;
+  /** "Select all N matching" was pressed. */
+  onSelect: () => void;
+  /** The whole selection is dropped. */
+  onClear: () => void;
+  /** The offer's button ("Select all 120 matching"). */
+  selectLabel: (total: number) => string;
+  /** The state once selected ("All 120 matching are selected"). */
+  selectedLabel: (total: number) => string;
+  /** The button that clears the selection ("Clear selection"). */
+  clearLabel: string;
+}
+
 export function IngotTable<Row>({
   columns,
   rows,
@@ -183,11 +225,14 @@ export function IngotTable<Row>({
   density = "default",
   sort,
   onSortChange,
+  sorts,
+  onSortsChange,
   selectedKeys,
   onSelectedKeysChange,
   selectAllLabel,
   selectRowLabel,
   bulkbar,
+  selectAllMatching,
   toolbar,
   footer,
   footerEnd,
@@ -276,6 +321,19 @@ export function IngotTable<Row>({
   /** Click on a sortable header: inactive → asc, asc ↔ desc. */
   onSortChange?: (sort: IngotSort) => void;
   /**
+   * Current sort keys, primary first — the multi-column form of `sort`.
+   * Wins over `sort` when both are given. Like `sort`, only drawn: the
+   * order of `rows` is the caller's.
+   */
+  sorts?: readonly IngotSort[];
+  /**
+   * Turns on multi-column sort. A plain click reports one key; Shift+click
+   * (or "Add as next sort" in the column menu) appends the column, flips an
+   * ascending key to descending and drops a descending one. `onSortChange`,
+   * when given too, still hears every plain click.
+   */
+  onSortsChange?: (sorts: IngotSort[]) => void;
+  /**
    * Keys of the selected rows (`rowKey`). Together with
    * `onSelectedKeysChange` it turns on the checkbox column; the caller
    * owns the selection because the bulk action is the caller's.
@@ -293,6 +351,12 @@ export function IngotTable<Row>({
    * composed by the caller — only the caller can translate them.
    */
   bulkbar?: ReactNode;
+  /**
+   * Offers to select every matching record once every visible row is
+   * selected and `total` is larger than the rows on screen. Shown in the
+   * bulk bar after the caller's `bulkbar` content.
+   */
+  selectAllMatching?: IngotTableSelectAllMatching;
   /**
    * Filters above the table, inside its frame — typically the children of
    * an `IngotToolbar` (search, selects, a segmented switch). Turns the
@@ -353,12 +417,16 @@ export function IngotTable<Row>({
   const locked = new Set(
     columns.filter((col) => col.hideable === false).map((col) => col.key),
   );
-  const order = orderedKeys(
+  const stored = orderedKeys(
     columns.map((col) => col.key),
     layout,
   );
   const hidden = hiddenKeys(layout, locked);
   const byKey = new Map(columns.map((col) => [col.key, col]));
+  // Pinned columns exist only with the arranging UI, which is where a user
+  // can also release them.
+  const pinned = new Set(arrangeable ? (layout?.pinned ?? []) : []);
+  const order = pinnedFirst(stored, pinned);
   const shown = order
     .filter((key) => !hidden.has(key))
     .map((key) => byKey.get(key))
@@ -382,6 +450,13 @@ export function IngotTable<Row>({
 
   function move(key: string, to: MoveTarget | number): void {
     change({ order: moveKey(order, hidden, key, to) });
+  }
+
+  function togglePinned(key: string): void {
+    const next = new Set(pinned);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    change({ order, pinned: order.filter((item) => next.has(item)) });
   }
 
   function toggleHidden(key: string): void {
@@ -437,12 +512,66 @@ export function IngotTable<Row>({
     onSelectedKeysChange(allSelected ? new Set() : new Set(allKeys));
   }
 
-  function headerSort(col: IngotColumn<Row>): void {
-    if (!onSortChange) return;
-    onSortChange({
+  // The sort keys on screen, primary first.
+  const activeSorts: readonly IngotSort[] = sorts ?? (sort != null ? [sort] : []);
+  const sortEnabled = onSortChange != null || onSortsChange != null;
+
+  function sortBy(next: IngotSort): void {
+    onSortsChange?.([next]);
+    onSortChange?.(next);
+  }
+
+  /** Appends the column as the next key, flips it asc → desc, or drops it. */
+  function addSort(key: string): void {
+    if (onSortsChange == null) return;
+    const at = activeSorts.findIndex((item) => item.key === key);
+    if (at === -1) onSortsChange([...activeSorts, { key, dir: "asc" }]);
+    else if (activeSorts[at].dir === "asc") {
+      onSortsChange(activeSorts.map((item, index) => (index === at ? { key, dir: "desc" } : item)));
+    } else onSortsChange(activeSorts.filter((_, index) => index !== at));
+  }
+
+  function headerSort(col: IngotColumn<Row>, additive: boolean): void {
+    if (additive && onSortsChange != null) {
+      addSort(col.key);
+      return;
+    }
+    const primary = activeSorts[0];
+    sortBy({
       key: col.key,
-      dir: sort?.key === col.key && sort.dir === "asc" ? "desc" : "asc",
+      dir: primary?.key === col.key && primary.dir === "asc" ? "desc" : "asc",
     });
+  }
+
+  // Pinned columns are the first `pinnedCount` of `shown`. Their left
+  // offsets are measured after layout and handed to the cells as custom
+  // properties on the table, so no second render is needed.
+  const pinnedCount = shown.filter((col) => pinned.has(col.key)).length;
+  const tableRef = useRef<HTMLTableElement>(null);
+  const selectHeadRef = useRef<HTMLTableCellElement>(null);
+  useBeforePaint(() => {
+    const table = tableRef.current;
+    if (table == null || pinnedCount === 0) return;
+    let left = selectHeadRef.current?.getBoundingClientRect().width ?? 0;
+    shown.slice(0, pinnedCount).forEach((col, index) => {
+      table.style.setProperty(`--ingot-pin-${index}`, `${left}px`);
+      left += headerCells.current.get(col.key)?.getBoundingClientRect().width ?? 0;
+    });
+  });
+
+  /** Sticky placement of a pinned cell, or nothing for the rest. */
+  function pinStyle(position: number): { position: "sticky"; left: string } | undefined {
+    if (position >= pinnedCount) return undefined;
+    return { position: "sticky", left: `var(--ingot-pin-${position}, 0px)` };
+  }
+
+  /** A divider after the last pinned column, drawn inside the sticky cell so it stays. */
+  function pinClass(position: number): string | false {
+    if (position >= pinnedCount) return false;
+    return cx(
+      position === pinnedCount - 1 &&
+        "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border",
+    );
   }
 
   // Consecutive runs of one group key, each row with its position in
@@ -484,7 +613,9 @@ export function IngotTable<Row>({
           data-testid={rowTestId?.(row)}
         >
           {selectable && (
-            <td className={checkPad}>
+            <td
+              className={cx(checkPad, pinnedCount > 0 && "sticky left-0 z-[1]", pinnedCount > 0 && (selected ? "bg-accent-bg" : "bg-surface"))}
+            >
               <IngotCheckboxControl
                 className="block"
                 checked={selected}
@@ -493,13 +624,17 @@ export function IngotTable<Row>({
               />
             </td>
           )}
-          {shown.map((col) => {
+          {shown.map((col, position) => {
             const width = widthOf(col.key);
+            const pin = pinStyle(position);
             return (
               <td
                 key={col.key}
                 className={cx(
                   cellPad,
+                  pinClass(position),
+                  // Opaque, or the cells scrolling under it show through.
+                  pin != null && cx("z-[1]", selected ? "bg-accent-bg" : "bg-surface"),
                   col.align === "end" && "text-right tabular-nums",
                   // A width the user chose also caps the cell: under the
                   // automatic table layout a long value would otherwise
@@ -507,7 +642,11 @@ export function IngotTable<Row>({
                   width != null && "overflow-hidden break-words",
                   col.cellClassName,
                 )}
-                style={width != null ? { maxWidth: width } : undefined}
+                style={
+                  width != null || pin != null
+                    ? { ...(width != null ? { maxWidth: width } : null), ...pin }
+                    : undefined
+                }
                 data-label={labelOf(col)}
               >
                 {col.cell(row, index)}
@@ -544,7 +683,10 @@ export function IngotTable<Row>({
           locked: col.hideable === false,
         }))}
       hidden={hidden}
+      pinned={pinned}
       onToggle={toggleHidden}
+      onReorder={(next) => change({ order: next })}
+      onTogglePin={togglePinned}
       onReset={onLayoutReset}
       testId={testId ? `${testId}-columns` : undefined}
     />
@@ -552,6 +694,7 @@ export function IngotTable<Row>({
 
   const table = (
     <table
+      ref={tableRef}
       className={className ? `w-full text-left text-sm ${className}` : "w-full text-left text-sm"}
       aria-busy={loading || undefined}
       data-testid={testId}
@@ -573,7 +716,11 @@ export function IngotTable<Row>({
       >
         <tr>
           {selectable && (
-            <th scope="col" className={checkPad}>
+            <th
+              ref={selectHeadRef}
+              scope="col"
+              className={cx(checkPad, pinnedCount > 0 && "sticky left-0 z-[2] bg-surface-2")}
+            >
               <IngotCheckboxControl
                 className="block"
                 checked={allSelected}
@@ -588,14 +735,16 @@ export function IngotTable<Row>({
             </th>
           )}
           {shown.map((col, position) => {
-            const sortable = col.sortable && onSortChange != null;
-            const dir = sortable && sort?.key === col.key ? sort.dir : undefined;
+            const sortable = col.sortable && sortEnabled;
+            const sortAt = sortable ? activeSorts.findIndex((item) => item.key === col.key) : -1;
+            const dir = sortAt !== -1 ? activeSorts[sortAt].dir : undefined;
+            const pin = pinStyle(position);
             const width = widthOf(col.key);
             const label = labelOf(col);
             const content = sortable ? (
               <button
                 type="button"
-                onClick={() => headerSort(col)}
+                onClick={(event) => headerSort(col, event.shiftKey)}
                 className={cx(
                   "inline-flex items-center gap-1 rounded-sm uppercase hover:text-ink focus-ring",
                   col.align === "end" && "flex-row-reverse",
@@ -608,6 +757,9 @@ export function IngotTable<Row>({
                     arrow is decoration. */}
                 <span aria-hidden="true" className={dir != null ? "" : "text-ink-4"}>
                   {dir != null ? (dir === "asc" ? "↑" : "↓") : "↕"}
+                  {dir != null && activeSorts.length > 1 && (
+                    <sup className="ml-px font-mono text-[9px] tabular-nums">{sortAt + 1}</sup>
+                  )}
                 </span>
               </button>
             ) : (
@@ -622,18 +774,29 @@ export function IngotTable<Row>({
                 }}
                 scope="col"
                 aria-sort={
-                  dir != null ? (dir === "asc" ? "ascending" : "descending") : undefined
+                  dir != null && sortAt === 0
+                    ? dir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : undefined
                 }
                 className={cx(
                   cellPad,
                   "font-medium",
                   col.align === "end" && "text-right",
-                  arrangeable && "group relative",
+                  arrangeable && "group",
+                  arrangeable && pin == null && "relative",
+                  pin != null && cx(pinClass(position), "z-[2] bg-surface-2"),
                   dropKey === col.key && "bg-accent-bg",
                 )}
                 style={
-                  width != null
-                    ? { width, minWidth: width, maxWidth: width }
+                  width != null || pin != null
+                    ? {
+                        ...(width != null
+                          ? { width, minWidth: width, maxWidth: width }
+                          : null),
+                        ...pin,
+                      }
                     : undefined
                 }
                 // Dragging a header is the pointer's way to reorder; the
@@ -685,7 +848,14 @@ export function IngotTable<Row>({
                     <ColumnMenu
                       columnLabel={label}
                       sortable={sortable === true}
-                      onSort={(next) => onSortChange?.({ key: col.key, dir: next })}
+                      onSort={(next) => sortBy({ key: col.key, dir: next })}
+                      onAddSort={
+                        onSortsChange != null && sortAt === -1
+                          ? () => addSort(col.key)
+                          : undefined
+                      }
+                      pinned={pinned.has(col.key)}
+                      onTogglePin={() => togglePinned(col.key)}
                       canMove={{
                         left: position > 0,
                         right: position < shown.length - 1,
@@ -871,13 +1041,47 @@ export function IngotTable<Row>({
     </div>
   );
 
+  // "Select all N matching" only makes sense once the visible rows are all
+  // selected and there are more matching records than rows on screen.
+  const matching =
+    selectAllMatching != null &&
+    (selectAllMatching.selected ||
+      (allSelected && selectAllMatching.total > rows.length))
+      ? selectAllMatching
+      : null;
+
   const bulk =
-    selectable && selectedKeys.size > 0 && bulkbar != null ? (
+    selectable && selectedKeys.size > 0 && (bulkbar != null || matching != null) ? (
       <div
         role="status"
         className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-accent-border bg-accent-bg px-3 py-2 text-sm text-ink"
       >
         {bulkbar}
+        {matching != null &&
+          (matching.selected ? (
+            <span className="flex items-center gap-2">
+              <span data-testid={testId ? `${testId}-all-matching` : undefined}>
+                {matching.selectedLabel(matching.total)}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={matching.onClear}
+                data-testid={testId ? `${testId}-clear-matching` : undefined}
+              >
+                {matching.clearLabel}
+              </Button>
+            </span>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={matching.onSelect}
+              data-testid={testId ? `${testId}-select-matching` : undefined}
+            >
+              {matching.selectLabel(matching.total)}
+            </Button>
+          ))}
       </div>
     ) : null;
 

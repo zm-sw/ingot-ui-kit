@@ -17,7 +17,10 @@ export const IngotMenuDoc: IngotDocMeta = {
   // 2.1 — an item may name its `group`: consecutive items with the same
   // name get an eyebrow above them and a labelled `role="group"`, so a
   // long create menu reads as sections. Callers touch nothing.
-  version: "2.1",
+  // 2.2 — an entry with `children` opens a submenu to the side (hover,
+  // click, ArrowRight; ArrowLeft and Escape close it), and an item may
+  // carry a muted `hint` at the end of its row. Callers touch nothing.
+  version: "2.2",
   tag: ".menu",
   tokens: [
     "--surface",
@@ -35,8 +38,8 @@ export const IngotMenuDoc: IngotDocMeta = {
     en: "Takes `className`, but for layout only — typically the menu's width. The rows, tones and spacing stay with the primitive.",
   },
   summary: {
-    cs: "Seznam akcí v popoveru: role menu, šipky, Home/End, psaní podle prvních písmen, oddělovače, skupiny s nadpisem a tón danger.",
-    en: "A list of actions in a popover: the menu roles, arrows, Home/End, type-ahead, separators, named groups and the danger tone.",
+    cs: "Seznam akcí v popoveru: role menu, šipky, Home/End, psaní podle prvních písmen, oddělovače, skupiny s nadpisem, podmenu, nápověda u položky a tón danger.",
+    en: "A list of actions in a popover: the menu roles, arrows, Home/End, type-ahead, separators, named groups, submenus, item hints and the danger tone.",
   },
   demo,
   demoSource,

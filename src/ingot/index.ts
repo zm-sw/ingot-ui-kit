@@ -98,6 +98,11 @@ export {
 } from "./IngotBadge";
 export { IngotForm } from "./IngotForm";
 export { IngotModal } from "./IngotModal";
+export {
+  useIngotModalTab,
+  type IngotModalTab,
+  type IngotModalTabState,
+} from "./IngotModal";
 export { IngotDrawer } from "./IngotDrawer";
 export { IngotToast, toast, type IngotToastOptions } from "./IngotToast";
 export {
@@ -115,7 +120,7 @@ export { IngotTabs, type IngotTabItem } from "./IngotTabs";
 export {
   IngotPopover,
 } from "./IngotPopover";
-export { IngotMenu, type IngotMenuItem } from "./IngotMenu";
+export { IngotMenu, type IngotMenuItem, type IngotMenuSubmenuItem, type IngotMenuEntry } from "./IngotMenu";
 export { IngotTooltip, INGOT_TOOLTIP_DELAY_MS } from "./IngotTooltip";
 export { type IngotPlacement } from "./placement";
 export {
@@ -126,10 +131,17 @@ export {
 } from "./modalLayer";
 export { IngotConfirm, useConfirmVeto } from "./IngotConfirm";
 export {
+  IngotBulkConfirm,
+  type IngotBulkItem,
+  type IngotBulkSkippedItem,
+  type IngotBulkResult,
+} from "./IngotBulkConfirm";
+export {
   IngotTable,
   type IngotColumn,
   type IngotSort,
   type IngotTableLayout,
+  type IngotTableSelectAllMatching,
 } from "./IngotTable";
 export { IngotEmptyState } from "./IngotEmptyState";
 // --- the list screen around the table ---------------------------------
@@ -140,6 +152,15 @@ export { IngotEmptyState } from "./IngotEmptyState";
 // the state.
 export { IngotToolbar } from "./IngotToolbar";
 export { IngotPagination } from "./IngotPagination";
+// Filters of a list screen: the row of what narrows the list right now,
+// and range controls that serve a filter popover and a column filter alike.
+export { IngotActiveFilters, type IngotActiveFilter } from "./IngotActiveFilters";
+export { IngotRangeFilter, type IngotNumberRange } from "./IngotRangeFilter";
+export {
+  IngotDateRangeFilter,
+  type IngotDateRange,
+  type IngotDateRangePreset,
+} from "./IngotDateRangeFilter";
 export { IngotField, type IngotFieldType } from "./IngotField";
 // --- form controls beyond a text field ---------------------------------
 //

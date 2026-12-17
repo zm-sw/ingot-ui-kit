@@ -26,7 +26,12 @@ export const IngotTableDoc: IngotDocMeta = {
   // `data-label`, so a page can fold rows into cards on a phone (a
   // `className` such as the app's `table-stack` on the table) and still
   // show which value is which. Nothing changes on screen by itself.
-  version: "1.6",
+  // 1.7 - multi-column sort (`sorts` + `onSortsChange`, Shift+click and
+  // "Add as next sort"), pinned columns (`layout.pinned`, stuck to the left
+  // edge) and "select all N matching" in the bulk bar (`selectAllMatching`);
+  // the column picker reorders, pins and switches columns as a sortable
+  // list. No call site has to change.
+  version: "1.7",
   tag: ".table-wrap",
   tokens: [
     "--surface-2",

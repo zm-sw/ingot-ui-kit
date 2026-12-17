@@ -181,7 +181,7 @@ describe("the column picker", () => {
     fireEvent.change(within(panel).getByRole("searchbox"), {
       target: { value: "sta" },
     });
-    expect(within(panel).getAllByRole("checkbox")).toHaveLength(1);
+    expect(within(panel).getAllByRole("switch")).toHaveLength(1);
   });
 
   it("resets to the default layout", () => {

@@ -31,7 +31,11 @@ export const IngotIconDoc: IngotDocMeta = {
   // in all four directions, devices, sun/moon, calendar, cart …). Only
   // generic interface shapes; domain drawings (storage, work guides)
   // stay out. Callers touch nothing.
-  version: "1.6",
+  //
+  // 1.7 — eight glyphs for list and board screens: ``filter``, ``pin``,
+  // ``columns``, ``panel-right``, the two row densities, ``collapse`` and
+  // ``expand``. Callers touch nothing.
+  version: "1.7",
   tag: "[data-icon]",
   tokens: ["currentColor"],
   classNameNote: {

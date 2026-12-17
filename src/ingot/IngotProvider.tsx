@@ -82,6 +82,26 @@ export interface IngotLabels {
   tableKeysMove: string;
   tableKeysSelect: string;
   tableKeysOpen: string;
+  /** Column menu item that adds the column as the next sort key. */
+  tableSortAddNext: string;
+  /** Column menu items that stick a column to the left edge and release it. */
+  tablePinColumn: string;
+  tableUnpinColumn: string;
+  /** The column picker's grip; ``{label}`` and ``{position}`` as in ``sortableMoved``. */
+  tableColumnMove: string;
+  /** Hint on the lock of a column that may not be hidden. */
+  tableColumnAlwaysShown: string;
+  /** Hint on the lock of the last visible column. */
+  tableColumnLastVisible: string;
+  /** A sortable list's up and down buttons; ``{label}`` is the row's label. */
+  sortableMoveUp: string;
+  sortableMoveDown: string;
+  /** A sortable list's visibility switch; ``{label}`` is the row's label. */
+  sortableShow: string;
+  /** A sortable list's pin button; ``{label}`` is the row's label. */
+  sortablePin: string;
+  /** Name of the lock on a sortable list's row. */
+  sortableLocked: string;
 }
 
 export const INGOT_LABELS: Record<IngotLang, IngotLabels> = {
@@ -112,6 +132,17 @@ export const INGOT_LABELS: Record<IngotLang, IngotLabels> = {
     comboboxNoMatches: "No matches",
     comboboxTruncated: "Showing the first {count} — narrow the search.",
     sortableMoved: "{label} moved to position {position}.",
+    tableSortAddNext: "Add as next sort",
+    tablePinColumn: "Pin column",
+    tableUnpinColumn: "Unpin column",
+    tableColumnMove: "Move {label} (position {position})",
+    tableColumnAlwaysShown: "Always shown",
+    tableColumnLastVisible: "At least one column stays visible",
+    sortableMoveUp: "Move {label} up",
+    sortableMoveDown: "Move {label} down",
+    sortableShow: "Show {label}",
+    sortablePin: "Pin {label}",
+    sortableLocked: "Locked",
   },
   cs: {
     toastUndo: "Zpět",
@@ -140,6 +171,17 @@ export const INGOT_LABELS: Record<IngotLang, IngotLabels> = {
     comboboxNoMatches: "Žádné shody",
     comboboxTruncated: "Zobrazeno prvních {count} — zužte hledání.",
     sortableMoved: "{label} je teď na pozici {position}.",
+    tableSortAddNext: "Přidat jako další řazení",
+    tablePinColumn: "Připnout sloupec",
+    tableUnpinColumn: "Odepnout sloupec",
+    tableColumnMove: "Přesunout {label} (pořadí {position})",
+    tableColumnAlwaysShown: "Zobrazen vždy",
+    tableColumnLastVisible: "Aspoň jeden sloupec zůstává vidět",
+    sortableMoveUp: "Posunout {label} nahoru",
+    sortableMoveDown: "Posunout {label} dolů",
+    sortableShow: "Zobrazit {label}",
+    sortablePin: "Připnout {label}",
+    sortableLocked: "Zamčeno",
   },
 };
 

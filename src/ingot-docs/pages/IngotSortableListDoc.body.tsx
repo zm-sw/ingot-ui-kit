@@ -71,10 +71,37 @@ const body: IngotDocBody = {
     {
       name: "removeLabel",
       type: "(label: string) => string",
-      required: true,
+      required: false,
       note: {
-        cs: "Jméno křížku, např. „Odebrat PPL“.",
-        en: "The cross's name, e.g. “Remove PPL”.",
+        cs: "Jméno křížku, např. „Odebrat PPL“. Křížek se kreslí jen s ním — seznam, ze kterého se nic neodebírá, ho prostě vynechá. Zamčený řádek křížek nemá.",
+        en: "The cross's name, e.g. “Remove PPL”. The cross is drawn only with it — a list that removes nothing leaves it out. A locked row has no cross.",
+      },
+    },
+    {
+      name: "onToggleVisible",
+      type: "(value: string, visible: boolean) => void",
+      required: false,
+      note: {
+        cs: "Zapne přepínač viditelnosti na každém řádku. Skrytý řádek drží své místo a má tlumený popisek — ne přeškrtnutý.",
+        en: "Turns on a visibility switch on every row. A hidden row keeps its place and gets a muted label — not struck through.",
+      },
+    },
+    {
+      name: "onTogglePinned",
+      type: "(value: string, pinned: boolean) => void",
+      required: false,
+      note: {
+        cs: "Zapne špendlík na každém řádku — tlačítko s aria-pressed.",
+        en: "Turns on a pin on every row — a button with aria-pressed.",
+      },
+    },
+    {
+      name: "onSelect",
+      type: "(value: string) => void",
+      required: false,
+      note: {
+        cs: "Klik na popisek řádku ho vybere k úpravě; zvýraznění kreslí selected na položce.",
+        en: "Clicking a row's label selects it for editing; the highlight comes from selected on the item.",
       },
     },
     {
@@ -131,6 +158,87 @@ const body: IngotDocBody = {
             en: "The row's translated label.",
           },
         },
+        {
+          name: "sub",
+          type: "ReactNode",
+          required: false,
+          note: {
+            cs: "Druhý řádek pod popiskem, tlumený a zkrácený výpustkou.",
+            en: "A second line under the label, muted and cut with an ellipsis.",
+          },
+        },
+        {
+          name: "color",
+          type: "string",
+          required: false,
+          note: {
+            cs: "Barva malé tečky před popiskem (jakákoli barva CSS).",
+            en: "Colour of a small dot before the label (any CSS colour).",
+          },
+        },
+        {
+          name: "locked",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Řádek nejde odebrat ani skrýt; kreslí zámek.",
+            en: "The row cannot be removed or hidden; draws a lock.",
+          },
+        },
+        {
+          name: "lockedHint",
+          type: "string",
+          required: false,
+          note: {
+            cs: "Přeložená nápověda zámku, ukázaná jako tooltip.",
+            en: "Translated hint on the lock, shown as its tooltip.",
+          },
+        },
+        {
+          name: "lockedOrder",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Řádek se nehýbe a žádný jiný řádek se přes něj nepřesune.",
+            en: "The row does not move, and no other row moves past it.",
+          },
+        },
+        {
+          name: "visible",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Zobrazený nebo skrytý — čte se jen s onToggleVisible. Výchozí true.",
+            en: "Shown or hidden — read only with onToggleVisible. Default true.",
+          },
+        },
+        {
+          name: "pinned",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Připnutý — čte se jen s onTogglePinned.",
+            en: "Pinned — read only with onTogglePinned.",
+          },
+        },
+        {
+          name: "selected",
+          type: "boolean",
+          required: false,
+          note: {
+            cs: "Řádek, který se právě upravuje — zvýrazněný a s aria-current.",
+            en: "The row being edited — highlighted and carrying aria-current.",
+          },
+        },
+        {
+          name: "trailing",
+          type: "ReactNode",
+          required: false,
+          note: {
+            cs: "Obsah volajícího na konci řádku, před vlastními tlačítky řádku.",
+            en: "Caller's content at the end of the row, before the row's own buttons.",
+          },
+        },
       ],
     },
   ],
@@ -144,6 +252,11 @@ const body: IngotDocBody = {
         Klávesnice: na zaměřeném úchytu šipka nahoru a dolů posune řádek o jedno místo a
         ohnisko zůstane na úchytu přesunutého řádku — opakovaný stisk posouvá dál tentýž
         řádek.
+      </>,
+      <>
+        Každý řádek má i viditelná tlačítka nahoru a dolů pro toho, kdo netáhne a o
+        šipkách na úchytu neví. Krajní jsou zakázaná a ohnisko po přesunu zůstává na
+        tlačítku přesunutého řádku.
       </>,
       <>
         Každý přesun ohlásí živá oblast větou ze slovníku{" "}
@@ -162,6 +275,11 @@ const body: IngotDocBody = {
         row.
       </>,
       <>
+        Every row also has visible up and down buttons, for anyone who neither drags nor
+        knows the grip's arrow keys. The edge ones are disabled, and focus stays on the
+        moved row's button.
+      </>,
+      <>
         Every move is announced by a live region in a sentence from the{" "}
         <IngotCode>IngotProvider</IngotCode> dictionary. After a removal focus goes to
         the neighbouring row's cross, not into nowhere.
@@ -177,7 +295,8 @@ const body: IngotDocBody = {
       <>
         Ohlášení přesunu je ve slovníku <IngotCode>IngotProvider</IngotCode> se zástupci{" "}
         <IngotCode>{"{label}"}</IngotCode> a <IngotCode>{"{position}"}</IngotCode>; bez
-        providera je anglicky.
+        providera je anglicky. Ve slovníku jsou i jména tlačítek nahoru / dolů,
+        přepínače, špendlíku a zámku.
       </>,
     ],
     en: [
@@ -189,7 +308,8 @@ const body: IngotDocBody = {
       <>
         The move announcement lives in the <IngotCode>IngotProvider</IngotCode>{" "}
         dictionary with the placeholders <IngotCode>{"{label}"}</IngotCode> and{" "}
-        <IngotCode>{"{position}"}</IngotCode>; English without a provider.
+        <IngotCode>{"{position}"}</IngotCode>; English without a provider. The names of
+        the up / down buttons, the switch, the pin and the lock live there too.
       </>,
     ],
   },

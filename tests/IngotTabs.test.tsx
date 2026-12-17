@@ -142,3 +142,28 @@ describe("IngotTabs — controls", () => {
     );
   });
 });
+
+describe("IngotTabs — icon and an external panel", () => {
+  it("draws the icon hidden from screen readers and points tabs at panelId", () => {
+    render(
+      <IngotTabs
+        items={[
+          { key: "a", label: "Obchod", icon: "lock" },
+          { key: "b", label: "Můj" },
+        ]}
+        value="b"
+        onChange={() => {}}
+        label="Rozsah"
+        panelId="outside"
+        testId="t"
+      />,
+    );
+    const icon = screen.getByTestId("t-tab-a").querySelector("svg");
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("t-tab-b").querySelector("svg")).toBeNull();
+    expect(screen.getByRole("tab", { name: "Obchod" })).toHaveAttribute(
+      "aria-controls",
+      "outside",
+    );
+  });
+});

@@ -13,7 +13,9 @@ export const IngotSwitchDoc: IngotDocMeta = {
   // tokens now, instead of being left to the browser.
   // 1.2 (KAN-963) - --border-strong darkens to reach the 3:1 the
   // accessibility page promises for a control's outline.
-  version: "1.3",
+  // 1.4 — `size="sm"` draws a 30 x 18 track for dense lists. The default
+  // is unchanged; callers touch nothing.
+  version: "1.4",
   tag: ".switch",
   tokens: [
     "--accent",
