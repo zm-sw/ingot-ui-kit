@@ -187,6 +187,57 @@ describe("IngotSegmented", () => {
     fireEvent.keyDown(group, { key: "ArrowDown" });
     expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Tmavý" }));
   });
+
+  it("icon-only options keep their label as the accessible name and show it as a tooltip", () => {
+    const onChange = vi.fn();
+    render(
+      <IngotSegmented
+        options={[
+          { value: "list", label: "List", icon: "list" },
+          { value: "board", label: "Board", icon: "columns" },
+        ]}
+        value="list"
+        onChange={onChange}
+        label="View"
+        iconOnly
+        testId="view"
+      />,
+    );
+
+    const group = screen.getByRole("radiogroup", { name: "View" });
+    const list = within(group).getByRole("radio", { name: "List" });
+    const board = within(group).getByRole("radio", { name: "Board" });
+    expect(list).toBeChecked();
+    // The label is not drawn as text, only the icon is.
+    expect(list).not.toHaveTextContent("List");
+    expect(list.querySelector("svg")).not.toBeNull();
+    expect(board.querySelector("svg")).not.toBeNull();
+
+    fireEvent.focus(board);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Board");
+
+    fireEvent.click(board);
+    expect(onChange).toHaveBeenCalledWith("board");
+  });
+
+  it("an option with an icon keeps its text when the group is not icon-only", () => {
+    render(
+      <IngotSegmented
+        options={[
+          { value: "comfortable", label: "Comfortable", icon: "density-comfortable" },
+          { value: "compact", label: "Compact" },
+        ]}
+        value="comfortable"
+        onChange={() => undefined}
+        label="Density"
+      />,
+    );
+
+    const comfortable = screen.getByRole("radio", { name: "Comfortable" });
+    expect(comfortable).toHaveTextContent("Comfortable");
+    expect(comfortable.querySelector("svg")).not.toBeNull();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
 });
 
 describe("IngotAccentSwatches", () => {

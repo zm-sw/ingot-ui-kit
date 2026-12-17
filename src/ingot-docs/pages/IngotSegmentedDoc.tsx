@@ -11,7 +11,10 @@ export const IngotSegmentedDoc: IngotDocMeta = {
   status: "beta",
   // 1.2 (KAN-953) - the focus ring is drawn from the kit's own
   // tokens now, instead of being left to the browser.
-  version: "1.2",
+  // 1.3 — an option may carry an `icon`; with `iconOnly` on the group the
+  // label leaves the screen but stays the accessible name and becomes a
+  // tooltip. Callers touch nothing.
+  version: "1.3",
   tag: ".seg",
   tokens: ["--border", "--surface", "--surface-2", "--ink", "--ink-3"],
   classNameNote: {

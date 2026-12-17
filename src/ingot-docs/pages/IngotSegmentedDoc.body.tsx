@@ -72,6 +72,15 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "iconOnly",
+      type: "boolean",
+      required: false,
+      note: {
+        cs: "Volby s ikonou ukážou jen ikonu — do lišty nástrojů (seznam/nástěnka, hustota). Popisek zůstane jménem pro odečítač a ukáže se jako tooltip.",
+        en: "Options with an icon show only the icon — for a toolbar (list/board, density). The label stays the name a screen reader hears and appears as a tooltip.",
+      },
+    },
+    {
       name: "testId",
       type: "string",
       required: false,
@@ -107,6 +116,15 @@ const body: IngotDocBody = {
             en: "The choice's label, supplied translated.",
           },
         },
+        {
+          name: "icon",
+          type: "IngotIconName",
+          required: false,
+          note: {
+            cs: "Ikona před popiskem, nebo místo něj, když má skupina iconOnly.",
+            en: "An icon before the label, or instead of it when the group is iconOnly.",
+          },
+        },
       ],
     },
   ],
@@ -125,6 +143,11 @@ const body: IngotDocBody = {
         Vybraná volba se nepozná jen barvou textu — vystoupí na plochu se stínem, takže
         rozdíl drží i bez vnímání barvy.
       </>,
+      <>
+        S <IngotCode>iconOnly</IngotCode> se popisek nekreslí, ale zůstává jménem volby
+        pro odečítač a ukáže se jako tooltip při najetí i fokusu — ikona, kterou nikdo
+        nepojmenuje, je hádanka.
+      </>,
     ],
     en: [
       <>
@@ -139,6 +162,11 @@ const body: IngotDocBody = {
       <>
         The selected choice is not marked by text colour alone — it lifts onto the
         surface with a shadow, so the difference holds without colour perception.
+      </>,
+      <>
+        With <IngotCode>iconOnly</IngotCode> the label is not drawn but stays the
+        option's accessible name, and a tooltip shows it on hover and focus — an icon
+        nobody can name is a guess.
       </>,
     ],
   },

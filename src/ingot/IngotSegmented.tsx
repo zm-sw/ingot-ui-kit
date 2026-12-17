@@ -21,6 +21,11 @@
  * and Home/End move the selection, and nothing else in the group is a tab
  * stop.
  *
+ * **Icon-only choices** (`iconOnly` on the group, `icon` on each option)
+ * fit a toolbar — list or board, comfortable or compact. The label then
+ * leaves the screen but not the page: it stays the option's accessible
+ * name and appears as a tooltip on hover and focus.
+ *
  * The kit has no i18n namespace of its own: the group's `label` and every
  * option's `label` arrive translated.
  */
@@ -28,10 +33,15 @@
 import { useId, useRef, type JSX } from "react";
 
 import { cx } from "./cx";
+import { IngotIcon, type IngotIconName } from "./IngotIcon";
+import { IngotTooltip } from "./IngotTooltip";
 
 export interface IngotSegmentedOption {
   value: string;
+  /** Translated label. With `iconOnly` it is the accessible name and the tooltip. */
   label: string;
+  /** Drawn before the label, or instead of it when the group is `iconOnly`. */
+  icon?: IngotIconName;
 }
 
 export function IngotSegmented({
@@ -39,6 +49,7 @@ export function IngotSegmented({
   value,
   onChange,
   label,
+  iconOnly = false,
   testId,
 }: {
   options: readonly IngotSegmentedOption[];
@@ -46,6 +57,11 @@ export function IngotSegmented({
   onChange: (value: string) => void;
   /** Names the group for screen readers, e.g. "Theme". */
   label: string;
+  /**
+   * Options that have an `icon` show only the icon; their label becomes
+   * the accessible name and a tooltip. Options without an icon keep their text.
+   */
+  iconOnly?: boolean;
   /** Group testid; each option gets `${testId}-${value}`. */
   testId?: string;
 }): JSX.Element {
@@ -115,13 +131,15 @@ export function IngotSegmented({
     >
       {options.map((option, index) => {
         const active = index === activeIndex;
-        return (
+        const hideLabel = iconOnly && option.icon !== undefined;
+        const button = (
           <button
             key={option.value}
             id={optionId(option.value)}
             type="button"
             role="radio"
             aria-checked={active}
+            aria-label={hideLabel ? option.label : undefined}
             // Roving tabindex: the group is ONE tab stop, entered at the
             // selected choice. Without it Tab walks every option and the
             // arrow keys have nothing left to do.
@@ -129,6 +147,7 @@ export function IngotSegmented({
             onClick={() => onChange(option.value)}
             className={cx(
               "grid h-6 min-w-7 place-items-center rounded-[5px] px-2 text-xs font-medium",
+              option.icon !== undefined && !hideLabel && "grid-flow-col gap-1.5",
               // Same as the tabs: one tab stop, so the ring belongs on
               // the option the arrows have moved to.
               "focus-ring",
@@ -138,8 +157,16 @@ export function IngotSegmented({
             )}
             data-testid={testId ? `${testId}-${option.value}` : undefined}
           >
-            {option.label}
+            {option.icon !== undefined && <IngotIcon name={option.icon} size={14} />}
+            {!hideLabel && option.label}
           </button>
+        );
+        return hideLabel ? (
+          <IngotTooltip key={option.value} text={option.label} placement="bottom-start">
+            {button}
+          </IngotTooltip>
+        ) : (
+          button
         );
       })}
     </div>
