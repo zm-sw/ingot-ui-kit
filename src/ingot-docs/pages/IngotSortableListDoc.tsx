@@ -11,7 +11,11 @@ export const IngotSortableListDoc: IngotDocMeta = {
   status: "beta",
   // 1.0 - a short list whose order is the value; first requester is the
   // carrier order of the quote settings.
-  version: "1.0",
+  // 1.1 - optional slots: second line, colour dot, lock, visibility switch,
+  // pin, selected row and a trailing slot; visible up and down buttons on
+  // every row; the cross is drawn only with `removeLabel`. Existing callers
+  // see the arrows added and nothing else.
+  version: "1.1",
   tag: ".sortable",
   tokens: [
     "--surface",
