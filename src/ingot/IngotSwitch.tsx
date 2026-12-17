@@ -1,6 +1,7 @@
 import { forwardRef, useId, type ReactNode } from "react";
 
 import { cx } from "./cx";
+import type { IngotSize } from "./vocabulary";
 
 /**
  * A setting that takes effect the moment it is flipped.
@@ -20,6 +21,9 @@ import { cx } from "./cx";
  * free. ``role="switch"`` makes a screen reader say "on" or "off" instead
  * of "checked", which is the same difference in words.
  *
+ * ``size="sm"`` draws a 30 x 18 track for dense lists — a column picker, a
+ * long settings list — where the default track would outweigh the label.
+ *
  * The kit has no i18n namespace of its own — the label arrives translated.
  */
 export const IngotSwitch = forwardRef<
@@ -35,16 +39,19 @@ export const IngotSwitch = forwardRef<
      */
     hint?: ReactNode;
     disabled?: boolean;
+    /** `sm` is a 30 x 18 track for dense lists; the default `md` is 36 x 20. */
+    size?: Extract<IngotSize, "sm" | "md">;
     /** Layout only — margins and alignment of the row. */
     className?: string;
     testId?: string;
   }
 >(function IngotSwitch(
-  { checked, onChange, label, hint, disabled = false, className, testId },
+  { checked, onChange, label, hint, disabled = false, size = "md", className, testId },
   ref,
 ) {
   const generated = useId();
   const hintId = hint != null ? `${testId ?? generated}-hint` : undefined;
+  const small = size === "sm";
 
   return (
     <div className={cx("text-sm", className)}>
@@ -63,7 +70,8 @@ export const IngotSwitch = forwardRef<
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+          "relative shrink-0 rounded-full transition-colors",
+          small ? "h-[18px] w-[30px]" : "h-5 w-9",
           "focus-ring",
           // The track is 20 x 36; on a finger the hit area is 44 x 44.
           "touch-target",
@@ -77,8 +85,9 @@ export const IngotSwitch = forwardRef<
         <span
           aria-hidden="true"
           className={cx(
-            "absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow-sm transition-all",
-            checked ? "left-[1.125rem]" : "left-0.5",
+            "absolute top-0.5 rounded-full bg-surface shadow-sm transition-all",
+            small ? "h-3.5 w-3.5" : "h-4 w-4",
+            checked ? (small ? "left-3.5" : "left-[1.125rem]") : "left-0.5",
           )}
         />
       </button>
@@ -88,7 +97,10 @@ export const IngotSwitch = forwardRef<
           of the control's NAME, and a screen reader would read it twice —
           once as the name, once as the description. */}
       {hint != null && (
-        <p id={hintId} className="ml-12 mt-0.5 text-xs text-ink-3">
+        <p
+          id={hintId}
+          className={cx(small ? "ml-[2.625rem]" : "ml-12", "mt-0.5 text-xs text-ink-3")}
+        >
           {hint}
         </p>
       )}

@@ -89,6 +89,25 @@ describe("IngotSwitch", () => {
     fireEvent.click(screen.getByRole("switch"));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("size sm draws the small track and keeps the default untouched", () => {
+    const onChange = vi.fn();
+    render(
+      <>
+        <IngotSwitch checked onChange={() => undefined} label="Default" />
+        <IngotSwitch checked={false} onChange={onChange} label="Compact" size="sm" />
+      </>,
+    );
+
+    const regular = screen.getByRole("switch", { name: "Default" });
+    expect(regular).toHaveClass("h-5", "w-9");
+
+    const small = screen.getByRole("switch", { name: "Compact" });
+    expect(small).toHaveClass("h-[18px]", "w-[30px]");
+    expect(small).not.toHaveClass("h-5");
+    fireEvent.click(small);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
 });
 
 describe("IngotRadioGroup", () => {
