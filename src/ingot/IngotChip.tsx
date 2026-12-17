@@ -55,6 +55,11 @@ interface ChipToggle extends ChipBase {
   /** Is the filter on? Drawn inverse, and announced by `aria-pressed`. */
   pressed: boolean;
   onToggle: () => void;
+  /**
+   * How many records the filter would leave, drawn muted after the label
+   * ("Awaiting balance 3"). Part of the accessible name, after the label.
+   */
+  count?: number;
   onRemove?: never;
   removeLabel?: never;
 }
@@ -66,6 +71,7 @@ interface ChipRemovable extends ChipBase {
   removeLabel: string;
   pressed?: never;
   onToggle?: never;
+  count?: never;
 }
 
 export type IngotChipProps = ChipToggle | ChipRemovable;
@@ -126,6 +132,22 @@ export function IngotChip(props: IngotChipProps): JSX.Element {
       data-testid={testId}
     >
       {children}
+      {/* The space keeps the accessible name "Label 3", not "Label3"; in
+          the flex row it renders as nothing and the gap does the work. */}
+      {props.count !== undefined && (
+        <>
+          {" "}
+          <span
+            className={cx(
+              "tabular-nums",
+              props.pressed ? "opacity-70" : "text-ink-3",
+            )}
+            data-testid={testId ? `${testId}-count` : undefined}
+          >
+            {props.count}
+          </span>
+        </>
+      )}
     </button>
   );
 }

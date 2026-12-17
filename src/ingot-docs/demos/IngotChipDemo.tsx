@@ -28,6 +28,8 @@ const TEXT: Localized<Record<string, string>> = {
   },
 };
 
+const COUNTS: Record<string, number> = { turning: 12, milling: 7, welding: 3 };
+
 export function Demo({ lang }: { lang: DocLang }): JSX.Element {
   const t = TEXT[lang];
   const [on, setOn] = useState<readonly string[]>(["turning"]);
@@ -46,6 +48,7 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
             key={key}
             pressed={on.includes(key)}
             onToggle={() => toggle(key)}
+            count={COUNTS[key]}
             testId={`docs-chip-${key}`}
           >
             {t[key]}
