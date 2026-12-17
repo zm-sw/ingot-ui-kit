@@ -58,8 +58,14 @@ const DIST = join(process.cwd(), "dist", "assets");
  * the search reads, as described above) and the one dictionary sentence
  * the sortable list says itself; the components, their demos and their
  * page bodies are on-demand chunks.
+ *
+ * Raised by 5 for menu submenus and item hints, the small switch and
+ * icon-only segmented options (measured against dev: 376.9 -> 381.1 kB).
+ * The menu is in this chunk because the table's column menu is, and the
+ * table renders every doc page's property list; the submenu's keyboard
+ * and positioning are most of the growth.
  */
-const ENTRY_KB = 380;
+const ENTRY_KB = 385;
 /**
  * Every JavaScript chunk together, including the ones loaded on demand.
  *
