@@ -77,6 +77,15 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "size",
+      type: 'Extract<IngotSize, "sm" | "md">',
+      required: false,
+      note: {
+        cs: "sm je stopa 30 × 18 px pro husté seznamy — výběr sloupců, dlouhé nastavení. Výchozí md je 36 × 20 px.",
+        en: "sm is a 30 × 18 px track for dense lists — a column picker, a long settings list. The default md is 36 × 20 px.",
+      },
+    },
+    {
       name: "className",
       type: "string",
       required: false,

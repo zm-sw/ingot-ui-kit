@@ -11,6 +11,10 @@ const TEXT: Localized<Record<string, string>> = {
     autoplanHint: "Nové operace se zařadí do fronty samy.",
     share: "Sdílení s dodavateli",
     shareHint: "Vyžaduje vyšší tarif.",
+    columnsLabel: "Sloupce v seznamu",
+    colCustomer: "Zákazník",
+    colDue: "Termín",
+    colPrice: "Cena",
   },
   en: {
     notify: "Slippage alerts",
@@ -19,6 +23,10 @@ const TEXT: Localized<Record<string, string>> = {
     autoplanHint: "New operations join the queue on their own.",
     share: "Sharing with suppliers",
     shareHint: "Needs a higher plan.",
+    columnsLabel: "Columns in the list",
+    colCustomer: "Customer",
+    colDue: "Due date",
+    colPrice: "Price",
   },
 };
 
@@ -26,6 +34,11 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
   const t = TEXT[lang];
   const [notify, setNotify] = useState(true);
   const [autoplan, setAutoplan] = useState(false);
+  const [columns, setColumns] = useState<Record<string, boolean>>({
+    customer: true,
+    due: true,
+    price: false,
+  });
 
   return (
     <div className="w-full max-w-sm space-y-4">
@@ -51,6 +64,25 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
         disabled
         testId="docs-switch-share"
       />
+      <div className="space-y-1.5 border-t border-border pt-3">
+        <p className="text-xs font-medium text-ink-3">{t.columnsLabel}</p>
+        {(
+          [
+            ["customer", t.colCustomer],
+            ["due", t.colDue],
+            ["price", t.colPrice],
+          ] as const
+        ).map(([key, name]) => (
+          <IngotSwitch
+            key={key}
+            size="sm"
+            checked={columns[key] ?? false}
+            onChange={(next) => setColumns((value) => ({ ...value, [key]: next }))}
+            label={name}
+            testId={`docs-switch-col-${key}`}
+          />
+        ))}
+      </div>
     </div>
   );
 }

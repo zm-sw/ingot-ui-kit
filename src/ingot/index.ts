@@ -115,7 +115,7 @@ export { IngotTabs, type IngotTabItem } from "./IngotTabs";
 export {
   IngotPopover,
 } from "./IngotPopover";
-export { IngotMenu, type IngotMenuItem } from "./IngotMenu";
+export { IngotMenu, type IngotMenuItem, type IngotMenuSubmenuItem, type IngotMenuEntry } from "./IngotMenu";
 export { IngotTooltip, INGOT_TOOLTIP_DELAY_MS } from "./IngotTooltip";
 export { type IngotPlacement } from "./placement";
 export {
