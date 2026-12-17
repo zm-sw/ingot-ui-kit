@@ -150,6 +150,24 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "sorts",
+      type: "readonly IngotSort[]",
+      required: false,
+      note: {
+        cs: "Víc klíčů řazení, primární první — vícesloupcová podoba sort. Má přednost před sort. Tabulka ho jen kreslí: s víc než jedním klíčem nese každá řazená hlavička své pořadí (1, 2…).",
+        en: "Several sort keys, primary first — the multi-column form of sort. Wins over sort. The table only draws it: with more than one key every sorted header shows its place (1, 2…).",
+      },
+    },
+    {
+      name: "onSortsChange",
+      type: "(sorts: IngotSort[]) => void",
+      required: false,
+      note: {
+        cs: "Zapne vícesloupcové řazení. Obyčejný klik řadí jen podle sloupce; Shift+klik nebo „Přidat jako další řazení“ v menu sloupce ho přidá na konec, vzestupný klíč otočí na sestupný a sestupný odebere. onSortChange, je-li zadaný, dál slyší každý obyčejný klik.",
+        en: "Turns on multi-column sort. A plain click sorts by that column alone; Shift+click or “Add as next sort” in the column menu appends it, flips an ascending key to descending and drops a descending one. onSortChange, when given, still hears every plain click.",
+      },
+    },
+    {
       name: "selectedKeys",
       type: "ReadonlySet<string>",
       required: false,
@@ -192,6 +210,15 @@ const body: IngotDocBody = {
       note: {
         cs: "Pruh hromadných akcí nad tabulkou; ukáže se jen s neprázdným výběrem.",
         en: "The bulk-action bar above the table; shown only while the selection is non-empty.",
+      },
+    },
+    {
+      name: "selectAllMatching",
+      type: "IngotTableSelectAllMatching",
+      required: false,
+      note: {
+        cs: "Nabídka „vybrat všech N odpovídajících“ v pruhu hromadných akcí. Ukáže se, když jsou vybrané všechny řádky na obrazovce a total je větší než jejich počet; po selected: true ukáže stav a tlačítko, které výběr zruší. Celý výběr drží volající.",
+        en: "The “select all N matching” offer in the bulk bar. Shown once every row on screen is selected and total is larger than their count; with selected: true it shows that state and a button that clears it. The caller owns the whole selection.",
       },
     },
     {
@@ -244,8 +271,8 @@ const body: IngotDocBody = {
       type: "IngotTableLayout",
       required: false,
       note: {
-        cs: "Jak si uživatel sloupce uspořádal: pořadí, skryté sloupce, šířky. Čte se obranně — rozložení uložené pro starší sadu sloupců tabulku nerozbije.",
-        en: "How the user arranged the columns: order, hidden columns, widths. Read defensively — a layout stored for an older set of columns cannot break the table.",
+        cs: "Jak si uživatel sloupce uspořádal: pořadí, skryté sloupce, šířky a připnuté sloupce. Čte se obranně — rozložení uložené pro starší sadu sloupců tabulku nerozbije. Připnuté sloupce drží při posunu do strany u levého okraje, v pořadí rozložení za checkboxem výběru, s oddělovačem za posledním; jen s onLayoutChange.",
+        en: "How the user arranged the columns: order, hidden columns, widths and pinned columns. Read defensively — a layout stored for an older set of columns cannot break the table. Pinned columns stick to the left edge while the table scrolls sideways, in layout order after the selection checkbox, with a divider after the last; only with onLayoutChange.",
       },
     },
     {
@@ -253,8 +280,8 @@ const body: IngotDocBody = {
       type: "(layout: IngotTableLayout) => void",
       required: false,
       note: {
-        cs: "Zapne uspořádávání: výběr sloupců na konci záhlaví, menu u každého sloupce, změnu šířky a přetahování hlaviček. Uložit rozložení je věc volajícího.",
-        en: "Turns on arranging: the column picker at the end of the header, a menu on every column, resizing and dragging headers. Storing the layout is the caller's.",
+        cs: "Zapne uspořádávání: výběr sloupců na konci záhlaví (seznam, který jde přeřadit, s přepínačem viditelnosti a špendlíkem), menu u každého sloupce (i připnout / odepnout), změnu šířky a přetahování hlaviček. Uložit rozložení je věc volajícího.",
+        en: "Turns on arranging: the column picker at the end of the header (a reorderable list with a visibility switch and a pin), a menu on every column (pin / unpin included), resizing and dragging headers. Storing the layout is the caller's.",
       },
     },
     {
@@ -438,6 +465,78 @@ const body: IngotDocBody = {
         },
       ],
     },
+    {
+      name: "IngotTableSelectAllMatching",
+      note: {
+        cs: "Nabídka předaná přes selectAllMatching. Všechny texty jsou povinné — tabulka o nich jen rozhoduje, kdy je ukázat.",
+        en: "The offer passed through selectAllMatching. Every text is required — the table only decides when to show them.",
+      },
+      props: [
+        {
+          name: "total",
+          type: "number",
+          required: true,
+          note: {
+            cs: "Kolik záznamů odpovídá filtrům napříč stránkami.",
+            en: "How many records match the filters, across all pages.",
+          },
+        },
+        {
+          name: "selected",
+          type: "boolean",
+          required: true,
+          note: {
+            cs: "Volající vybral všechny odpovídající záznamy, ne jen řádky na obrazovce.",
+            en: "The caller has selected every matching record, not only the rows on screen.",
+          },
+        },
+        {
+          name: "onSelect",
+          type: "() => void",
+          required: true,
+          note: {
+            cs: "Klik na „vybrat všech N odpovídajících“.",
+            en: "“Select all N matching” was pressed.",
+          },
+        },
+        {
+          name: "onClear",
+          type: "() => void",
+          required: true,
+          note: {
+            cs: "Zrušit celý výběr.",
+            en: "Drop the whole selection.",
+          },
+        },
+        {
+          name: "selectLabel",
+          type: "(total: number) => string",
+          required: true,
+          note: {
+            cs: "Text tlačítka nabídky.",
+            en: "The offer's button text.",
+          },
+        },
+        {
+          name: "selectedLabel",
+          type: "(total: number) => string",
+          required: true,
+          note: {
+            cs: "Text stavu po výběru.",
+            en: "The text of the selected state.",
+          },
+        },
+        {
+          name: "clearLabel",
+          type: "string",
+          required: true,
+          note: {
+            cs: "Text tlačítka, které výběr zruší.",
+            en: "The text of the button that clears the selection.",
+          },
+        },
+      ],
+    },
   ],
   a11y: {
     cs: [
@@ -486,6 +585,11 @@ const body: IngotDocBody = {
         Seřazený sloupec nese <IngotCode>aria-sort</IngotCode> a řaditelná hlavička je
         tlačítko — klávesnice řadí stejně jako myš. Šipka v hlavičce je jen dekor; stav
         čte odečítač z atributu.
+      </>,
+      <>
+        Při řazení podle víc sloupců nese <IngotCode>aria-sort</IngotCode> jen primární
+        sloupec — ARIA ho dovoluje jen jeden na tabulku. Další klíč přidá klávesnice
+        položkou „Přidat jako další řazení“ v menu sloupce, ne jen Shift+klikem.
       </>,
       <>
         Vybraný řádek nese <IngotCode>aria-selected</IngotCode> a checkbox v hlavičce
@@ -539,6 +643,12 @@ const body: IngotDocBody = {
         header is decoration; a screen reader reads the state from the attribute.
       </>,
       <>
+        With several sort keys only the primary column carries{" "}
+        <IngotCode>aria-sort</IngotCode> — ARIA allows one per table. The keyboard adds
+        a key through “Add as next sort” in the column menu, not only through
+        Shift+click.
+      </>,
+      <>
         A selected row carries <IngotCode>aria-selected</IngotCode> and the header
         checkbox knows the partial (indeterminate) state for when only some rows are
         selected.
@@ -565,6 +675,11 @@ const body: IngotDocBody = {
         pojmenují checkboxy pro odečítač; obsah <IngotCode>bulkbar</IngotCode> („3
         vybrané“ a tlačítka) skládá volající — jen on umí počet vyskloňovat.
       </>,
+      <>
+        Texty <IngotCode>selectAllMatching</IngotCode> dodává volající přeložené;
+        položky menu a výběru sloupců (další řazení, připnout, přesunout, zámek) jsou ve
+        slovníku <IngotCode>IngotProvider</IngotCode>.
+      </>,
     ],
     en: [
       <>
@@ -585,6 +700,11 @@ const body: IngotDocBody = {
         name the checkboxes for screen readers; the <IngotCode>bulkbar</IngotCode>{" "}
         content ("3 selected" plus buttons) is composed by the caller — only the caller
         can pluralise the count.
+      </>,
+      <>
+        The <IngotCode>selectAllMatching</IngotCode> texts arrive translated from the
+        caller; the column menu and picker items (next sort, pin, move, lock) live in
+        the <IngotCode>IngotProvider</IngotCode> dictionary.
       </>,
     ],
   },
@@ -621,6 +741,11 @@ const body: IngotDocBody = {
       </>,
       <>
         <strong>Virtualizace.</strong> Vykreslí se všechny řádky, které dostane.
+      </>,
+      <>
+        <strong>Připnuté sloupce a barva řádku.</strong> Připnutá buňka má neprůhledné
+        pozadí plochy (nebo výběru), aby pod ní neprosvítaly odrolované buňky — pozadí z{" "}
+        <IngotCode>rowClassName</IngotCode> se na ni nepropíše.
       </>,
       <>
         <strong>Inline edit.</strong> Buňka je výstup; úprava patří do dialogu nebo na
@@ -663,6 +788,12 @@ const body: IngotDocBody = {
       </>,
       <>
         <strong>Virtualisation.</strong> Every row it is given is rendered.
+      </>,
+      <>
+        <strong>Pinned columns and row colour.</strong> A pinned cell has the opaque
+        surface (or selection) background so the cells scrolling under it do not show
+        through — a background from <IngotCode>rowClassName</IngotCode> does not reach
+        it.
       </>,
       <>
         <strong>Inline editing.</strong> A cell is output; editing belongs in a dialog

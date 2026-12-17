@@ -42,6 +42,8 @@ const TEXT: Localized<Record<string, string>> = {
     select: "Vybrat",
     selected: "Vybráno:",
     clear: "Zrušit výběr",
+    selectMatching: "Vybrat všech {count} odpovídajících",
+    allMatching: "Vybráno všech {count} odpovídajících",
     search: "Hledat",
     searchPlaceholder: "Hledat v zakázkách…",
     stateFilter: "Stav",
@@ -81,6 +83,8 @@ const TEXT: Localized<Record<string, string>> = {
     select: "Select",
     selected: "Selected:",
     clear: "Clear the selection",
+    selectMatching: "Select all {count} matching",
+    allMatching: "All {count} matching are selected",
     search: "Search",
     searchPlaceholder: "Search orders…",
     stateFilter: "State",
@@ -188,7 +192,7 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [layout, setLayout] = useState<IngotTableLayout>({});
+  const [layout, setLayout] = useState<IngotTableLayout>({ pinned: ["code"] });
   const [opened, setOpened] = useState<string | null>(null);
 
   const columns: readonly IngotColumn<DemoRow>[] = [
@@ -257,8 +261,9 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
     },
   ];
 
-  const [sort, setSort] = useState<IngotSort>({ key: "code", dir: "asc" });
+  const [sorts, setSorts] = useState<IngotSort[]>([{ key: "code", dir: "asc" }]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [allMatching, setAllMatching] = useState(false);
 
   const pageSize = 4;
 
@@ -274,13 +279,21 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
   const sorted = [...filtered].sort((a, b) => {
     const group = stateOrder.indexOf(a.state) - stateOrder.indexOf(b.state);
     if (group !== 0) return group;
-    const flip = sort.dir === "asc" ? 1 : -1;
-    if (sort.key === "count") return (a.count - b.count) * flip;
-    if (sort.key === "price") return (a.price - b.price) * flip;
-    if (sort.key === "customer")
-      return a.customer.localeCompare(b.customer, lang) * flip;
-    if (sort.key === "due") return a.due.localeCompare(b.due, lang) * flip;
-    return a.code.localeCompare(b.code, lang) * flip;
+    for (const sort of sorts) {
+      const flip = sort.dir === "asc" ? 1 : -1;
+      const diff =
+        sort.key === "count"
+          ? a.count - b.count
+          : sort.key === "price"
+            ? a.price - b.price
+            : sort.key === "customer"
+              ? a.customer.localeCompare(b.customer, lang)
+              : sort.key === "due"
+                ? a.due.localeCompare(b.due, lang)
+                : a.code.localeCompare(b.code, lang);
+      if (diff !== 0) return diff * flip;
+    }
+    return 0;
   });
 
   const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
@@ -296,22 +309,39 @@ export function Demo({ lang }: { lang: DocLang }): JSX.Element {
       empty={
         <IngotEmptyState title={rowsData.length === 0 ? t.empty : t.emptyFiltered} />
       }
-      sort={sort}
-      onSortChange={setSort}
+      sorts={sorts}
+      onSortsChange={setSorts}
       selectedKeys={selected}
-      onSelectedKeysChange={setSelected}
+      onSelectedKeysChange={(next) => {
+        setSelected(next);
+        setAllMatching(false);
+      }}
       selectAllLabel={t.selectAll}
       selectRowLabel={(row) => `${t.select} ${row.code}`}
       bulkbar={
         <>
           <span>
-            {t.selected} {selected.size}
+            {t.selected} {allMatching ? filtered.length : selected.size}
           </span>
-          <Button size="sm" onClick={() => setSelected(new Set())}>
-            {t.clear}
-          </Button>
+          {!allMatching && (
+            <Button size="sm" onClick={() => setSelected(new Set())}>
+              {t.clear}
+            </Button>
+          )}
         </>
       }
+      selectAllMatching={{
+        total: filtered.length,
+        selected: allMatching,
+        onSelect: () => setAllMatching(true),
+        onClear: () => {
+          setAllMatching(false);
+          setSelected(new Set());
+        },
+        selectLabel: (total) => t.selectMatching.replace("{count}", String(total)),
+        selectedLabel: (total) => t.allMatching.replace("{count}", String(total)),
+        clearLabel: t.clear,
+      }}
       groupBy={(row) => row.state}
       groupHeader={(key, groupRows) => `${key} ${groupRows.length}`}
       toolbar={

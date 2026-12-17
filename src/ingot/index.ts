@@ -130,6 +130,7 @@ export {
   type IngotColumn,
   type IngotSort,
   type IngotTableLayout,
+  type IngotTableSelectAllMatching,
 } from "./IngotTable";
 export { IngotEmptyState } from "./IngotEmptyState";
 // --- the list screen around the table ---------------------------------

@@ -3,12 +3,12 @@ import { useRef, useState, type JSX, type ReactNode } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
 import { IconButton } from "./IconButton";
-import { IngotCheckboxControl } from "./IngotCheckbox";
 import { IngotIcon } from "./IngotIcon";
 import { IngotMenu, type IngotMenuItem } from "./IngotMenu";
 import { IngotPopover } from "./IngotPopover";
 import { useIngotLabels } from "./IngotProvider";
 import { IngotSearchInput } from "./IngotSearchInput";
+import { IngotSortableList } from "./IngotSortableList";
 
 /**
  * The pieces of `IngotTable` that let a user arrange the columns: the
@@ -37,6 +37,12 @@ export interface IngotTableLayout {
   hidden?: readonly string[];
   /** Widths in pixels the user dragged columns to. */
   widths?: Readonly<Record<string, number>>;
+  /**
+   * Keys of the columns stuck to the left edge while the table scrolls
+   * sideways. They are drawn first, in layout order, after the selection
+   * checkbox.
+   */
+  pinned?: readonly string[];
 }
 
 export type MoveTarget = "first" | "left" | "right" | "last";
@@ -52,6 +58,22 @@ export function orderedKeys(
   );
   const placed = new Set(stored);
   return [...stored, ...keys.filter((key) => !placed.has(key))];
+}
+
+/** The order on screen: pinned columns first, each part in layout order. */
+export function pinnedFirst(order: readonly string[], pinned: ReadonlySet<string>): string[] {
+  return [...order.filter((key) => pinned.has(key)), ...order.filter((key) => !pinned.has(key))];
+}
+
+/**
+ * The full order after a subset of it was reordered: the subset's keys take
+ * the slots they held before, in their new order. A picker narrowed by a
+ * search reorders only what it lists.
+ */
+export function mergeSubsetOrder(order: readonly string[], subset: readonly string[]): string[] {
+  const moved = new Set(subset);
+  let slot = 0;
+  return order.map((key) => (moved.has(key) ? subset[slot++] : key));
 }
 
 /** Keys hidden by the layout, minus the columns that may not be hidden. */
@@ -107,19 +129,27 @@ export interface PickerColumn {
 
 /**
  * The column picker: a button at the end of the header that opens a panel
- * with a search field and one checkbox per column.
+ * with a search field and the columns as a sortable list — drag or arrow
+ * to reorder, a switch to show or hide, a pin to stick to the left edge.
  */
 export function ColumnPicker({
   columns,
   hidden,
+  pinned,
   onToggle,
+  onReorder,
+  onTogglePin,
   onReset,
   testId,
 }: {
   /** In display order. */
   columns: readonly PickerColumn[];
   hidden: ReadonlySet<string>;
+  pinned: ReadonlySet<string>;
   onToggle: (key: string) => void;
+  /** The whole new order of the keys listed in `columns`. */
+  onReorder: (order: string[]) => void;
+  onTogglePin: (key: string) => void;
   onReset?: () => void;
   testId?: string;
 }): JSX.Element {
@@ -133,6 +163,7 @@ export function ColumnPicker({
   const listed = needle
     ? columns.filter((col) => col.label.toLocaleLowerCase().includes(needle))
     : columns;
+  const all = columns.map((col) => col.key);
 
   return (
     <>
@@ -153,7 +184,7 @@ export function ColumnPicker({
         onClose={() => setOpen(false)}
         label={labels.tableColumns}
         placement="bottom-end"
-        className="w-72 p-0"
+        className="w-80 p-0"
         testId={testId ? `${testId}-panel` : undefined}
       >
         <div className="border-b border-border p-3">
@@ -164,32 +195,38 @@ export function ColumnPicker({
             placeholder={labels.tableColumnsSearch}
           />
         </div>
-        <ul className="max-h-72 overflow-y-auto py-1">
-          {listed.map((col) => {
-            const visible = !hidden.has(col.key);
-            // The last visible column cannot go: a table without columns
-            // is a blank box with no way back to the picker's reason.
-            const disabled = col.locked || (visible && shown.length === 1);
-            return (
-              <li key={col.key}>
-                <label
-                  className={cx(
-                    "flex items-center gap-3 px-3 py-1.5 text-sm text-ink",
-                    disabled ? "cursor-not-allowed text-ink-3" : "cursor-pointer hover:bg-surface-2",
-                  )}
-                >
-                  <IngotCheckboxControl
-                    checked={visible}
-                    disabled={disabled}
-                    onChange={() => onToggle(col.key)}
-                    data-testid={testId ? `${testId}-toggle-${col.key}` : undefined}
-                  />
-                  {col.label}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="max-h-72 overflow-y-auto p-2">
+          <IngotSortableList
+            items={listed.map((col) => {
+              const visible = !hidden.has(col.key);
+              // The last visible column cannot go: a table without columns
+              // is a blank box with no way back to the picker's reason.
+              const last = visible && shown.length === 1;
+              return {
+                value: col.key,
+                label: col.label,
+                visible,
+                pinned: pinned.has(col.key),
+                locked: col.locked || last,
+                lockedHint: col.locked
+                  ? labels.tableColumnAlwaysShown
+                  : last
+                    ? labels.tableColumnLastVisible
+                    : undefined,
+              };
+            })}
+            onChange={(values) => onReorder(mergeSubsetOrder(all, values))}
+            label={labels.tableColumns}
+            moveLabel={(label, position) =>
+              labels.tableColumnMove
+                .replace("{label}", label)
+                .replace("{position}", String(position))
+            }
+            onToggleVisible={(key) => onToggle(key)}
+            onTogglePinned={(key) => onTogglePin(key)}
+            testId={testId}
+          />
+        </div>
         <div className="flex items-center gap-2 border-t border-border px-3 py-2">
           {onReset != null && (
             <Button
@@ -218,6 +255,9 @@ export function ColumnMenu({
   columnLabel,
   sortable,
   onSort,
+  onAddSort,
+  pinned,
+  onTogglePin,
   canMove,
   onMove,
   canHide,
@@ -229,6 +269,10 @@ export function ColumnMenu({
   columnLabel: string;
   sortable: boolean;
   onSort: (dir: "asc" | "desc") => void;
+  /** Adds the column as the next sort key; the item is offered only with it. */
+  onAddSort?: () => void;
+  pinned: boolean;
+  onTogglePin: () => void;
   canMove: { left: boolean; right: boolean };
   onMove: (to: MoveTarget) => void;
   canHide: boolean;
@@ -248,6 +292,9 @@ export function ColumnMenu({
       { key: "asc", label: labels.tableSortAsc, onSelect: () => onSort("asc") },
       { key: "desc", label: labels.tableSortDesc, onSelect: () => onSort("desc") },
     );
+    if (onAddSort != null) {
+      items.push({ key: "add-sort", label: labels.tableSortAddNext, onSelect: onAddSort });
+    }
   }
   if (filter != null) {
     items.push({
@@ -260,10 +307,16 @@ export function ColumnMenu({
   }
   items.push(
     {
+      key: "pin",
+      label: pinned ? labels.tableUnpinColumn : labels.tablePinColumn,
+      icon: "pin",
+      separatorBefore: items.length > 0,
+      onSelect: onTogglePin,
+    },
+    {
       key: "first",
       label: labels.tableMoveFirst,
       disabled: !canMove.left,
-      separatorBefore: items.length > 0,
       onSelect: () => onMove("first"),
     },
     { key: "left", label: labels.tableMoveLeft, disabled: !canMove.left, onSelect: () => onMove("left") },
