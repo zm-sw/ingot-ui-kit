@@ -9,6 +9,13 @@ thing in the repository nobody can verify.
 The kit is installed from a tag; see the README for why a commit SHA is not a
 version.
 
+## v2.3.0 — 2026-12-17
+
+Automatic release from the doc page registry (v2.2.2 → v2.3.0).
+
+- New primitives: IngotActiveFilters, IngotBulkConfirm, IngotDateRangeFilter, IngotRangeFilter.
+- Changed components: IngotChip, IngotIcon, IngotMenu, IngotModal, IngotSegmented, IngotSortableList, IngotSwitch, IngotTable, IngotTabs.
+
 ## v2.2.2 — 2026-12-11
 
 Automatic release from the doc page registry (v2.2.1 → v2.2.2).
