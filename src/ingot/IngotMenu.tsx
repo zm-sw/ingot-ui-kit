@@ -1,4 +1,13 @@
-import { useEffect, useRef, type JSX, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { cx } from "./cx";
 import type { IngotTone } from "./vocabulary";
@@ -31,6 +40,12 @@ import type { IngotPlacement } from "./placement";
  * misremembered the menu; ``aria-disabled`` says it is there and not
  * available, which is the truth.
  *
+ * **A submenu is an entry with `children`.** It opens to the side on
+ * hover or click; ArrowRight opens it and moves focus to its first item,
+ * ArrowLeft and Escape close it and put focus back on the entry that
+ * opened it. The nested list is a `role="menu"` of its own with the same
+ * keyboard as the top level.
+ *
  * The kit has no i18n namespace of its own — labels arrive translated.
  */
 
@@ -57,10 +72,53 @@ export interface IngotMenuItem {
    * everywhere else in the kit; it only notices where the name changes.
    */
   group?: string;
+  /**
+   * Muted text at the right end of the row: a count ("3 of 5") or, on a
+   * disabled item, the reason it is unavailable. Translated by the caller.
+   */
+  hint?: ReactNode;
+  /** A leaf runs `onSelect`; only a {@link IngotMenuSubmenuItem} has children. */
+  children?: undefined;
   testId?: string;
 }
 
+/**
+ * An entry that opens a nested menu instead of running an action. It has
+ * no `onSelect`: choosing it opens `children`.
+ */
+export type IngotMenuSubmenuItem = Omit<IngotMenuItem, "onSelect" | "children"> & {
+  children: readonly IngotMenuEntry[];
+  onSelect?: undefined;
+};
+
+/** What `items` takes: an action, or an entry that opens a submenu. */
+export type IngotMenuEntry = IngotMenuItem | IngotMenuSubmenuItem;
+
 const TYPE_AHEAD_RESET_MS = 1000;
+
+/** Items of `list` itself that the arrows may land on — not those of a nested submenu. */
+function enabledIn(list: HTMLElement | null): HTMLElement[] {
+  return Array.from(
+    list?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [],
+  ).filter((item) => item.closest('[role="menu"]') === list);
+}
+
+/**
+ * Consecutive items with the same `group` as one run. A run without a
+ * group keeps the flat shape the menu has always had, so a caller that
+ * never passes `group` renders byte for byte what it did before.
+ */
+function groupRuns(
+  list: readonly IngotMenuEntry[],
+): { group: string | undefined; items: IngotMenuEntry[] }[] {
+  const runs: { group: string | undefined; items: IngotMenuEntry[] }[] = [];
+  for (const item of list) {
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.group === item.group) last.items.push(item);
+    else runs.push({ group: item.group, items: [item] });
+  }
+  return runs;
+}
 
 export function IngotMenu({
   open,
@@ -75,7 +133,7 @@ export function IngotMenu({
   open: boolean;
   anchorRef: RefObject<HTMLElement | null>;
   onClose: () => void;
-  items: readonly IngotMenuItem[];
+  items: readonly IngotMenuEntry[];
   /** Translated name of the menu — what a screen reader announces on open. */
   label: string;
   placement?: IngotPlacement;
@@ -84,103 +142,19 @@ export function IngotMenu({
   testId?: string;
 }): JSX.Element {
   const listRef = useRef<HTMLDivElement>(null);
-  const typed = useRef({ prefix: "", at: 0 });
-
-  const enabled = () =>
-    Array.from(
-      listRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ??
-        [],
-    );
 
   // Focus enters the menu on open — otherwise the panel is visible, focus
   // is still on the button, and an arrow key only scrolls the page.
   useEffect(() => {
     if (!open) return;
-    const first = enabled()[0];
-    first?.focus();
+    enabledIn(listRef.current)[0]?.focus();
   }, [open]);
 
-  const move = (step: number) => {
-    const list = enabled();
-    if (list.length === 0) return;
-    const index = list.indexOf(document.activeElement as HTMLElement);
-    const from = index === -1 ? (step === 1 ? -1 : 0) : index;
-    list[(from + step + list.length) % list.length]?.focus();
+  const select = (action: () => void) => {
+    action();
+    onClose();
+    anchorRef.current?.focus();
   };
-
-  const jump = (to: "first" | "last") => {
-    const list = enabled();
-    (to === "first" ? list[0] : list[list.length - 1])?.focus();
-  };
-
-  const typeAhead = (key: string) => {
-    const now = Date.now();
-    const prefix =
-      now - typed.current.at > TYPE_AHEAD_RESET_MS
-        ? key.toLowerCase()
-        : typed.current.prefix + key.toLowerCase();
-    typed.current = { prefix, at: now };
-    const match = enabled().find((item) =>
-      (item.textContent ?? "").trim().toLowerCase().startsWith(prefix),
-    );
-    match?.focus();
-  };
-
-  /**
-   * Consecutive items with the same `group` as one run. A run without a
-   * group keeps the flat shape the menu has always had, so a caller that
-   * never passes `group` renders byte for byte what it did before.
-   */
-  function groupRuns(
-    list: readonly IngotMenuItem[],
-  ): { group: string | undefined; items: IngotMenuItem[] }[] {
-    const runs: { group: string | undefined; items: IngotMenuItem[] }[] = [];
-    for (const item of list) {
-      const last = runs[runs.length - 1];
-      if (last !== undefined && last.group === item.group) last.items.push(item);
-      else runs.push({ group: item.group, items: [item] });
-    }
-    return runs;
-  }
-
-  function renderItem(item: IngotMenuItem): JSX.Element {
-    return (
-      <div key={item.key} className="contents">
-        {item.separatorBefore === true && (
-          <hr className="my-1 border-t border-border" />
-        )}
-        <button
-          type="button"
-          role="menuitem"
-          aria-disabled={item.disabled === true ? true : undefined}
-          // A disabled item keeps its place in the tab order of the menu
-          // it belongs to, so arrows skip it but a screen reader can
-          // still find it and say it is unavailable.
-          tabIndex={-1}
-          onClick={() => {
-            if (item.disabled === true) return;
-            item.onSelect();
-            onClose();
-            anchorRef.current?.focus();
-          }}
-          className={cx(
-            "flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm",
-            menuRowClass({ surface: "panel" }),
-            item.tone === "danger" && "text-danger hover:bg-danger-bg",
-            item.disabled === true && "cursor-not-allowed text-ink-4 hover:bg-transparent",
-          )}
-          data-testid={item.testId}
-        >
-          {item.icon !== undefined && (
-            <span className="shrink-0 text-ink-4">
-              <IngotIcon name={item.icon} size={15} />
-            </span>
-          )}
-          {item.label}
-        </button>
-      </div>
-    );
-  }
 
   return (
     <IngotPopover
@@ -192,71 +166,303 @@ export function IngotMenu({
       className={cx("min-w-[12rem] p-1", className)}
       testId={testId}
     >
-      {/* The container holds the key handler because the arrows move
-          between its items; focus itself lives on the items, which is what
-          the ARIA practice asks for and what the tests measure. */}
-      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
-      <div
-        ref={listRef}
-        role="menu"
-        aria-label={label}
-        onKeyDown={(event) => {
-          switch (event.key) {
-            case "ArrowDown":
-              event.preventDefault();
-              move(1);
-              return;
-            case "ArrowUp":
-              event.preventDefault();
-              move(-1);
-              return;
-            case "Home":
-              event.preventDefault();
-              jump("first");
-              return;
-            case "End":
-              event.preventDefault();
-              jump("last");
-              return;
-            case "Tab":
-              // Tab leaves the menu; it does not cycle inside it. A menu is
-              // one stop on the way through the page.
-              onClose();
-              return;
-            default:
-              if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
-                typeAhead(event.key);
-              }
-          }
-        }}
+      <MenuList
+        listRef={listRef}
+        items={items}
+        label={label}
+        onSelect={select}
+        onTab={onClose}
         className="flex flex-col"
-      >
-        {groupRuns(items).map((run) =>
-          run.group === undefined ? (
-            <div key={run.items[0]?.key} className="contents">
-              {run.items.map(renderItem)}
-            </div>
-          ) : (
-            <div
-              key={run.items[0]?.key}
-              role="group"
-              aria-label={run.group}
-              className="flex flex-col"
-            >
-              <span
-                aria-hidden="true"
-                className={cx(
-                  eyebrowClass({ size: "sm", tone: "muted" }),
-                  "px-2 pb-1 pt-1.5",
-                )}
-              >
-                {run.group}
-              </span>
-              {run.items.map(renderItem)}
-            </div>
-          ),
-        )}
-      </div>
+      />
     </IngotPopover>
   );
 }
+
+/**
+ * One level of the menu: the top level inside the popover, or a submenu
+ * hanging off one of its entries. Each level owns its own arrows and its
+ * own open submenu; keys it handles do not reach the level above.
+ */
+function MenuList({
+  listRef,
+  items,
+  label,
+  onSelect,
+  onTab,
+  onCloseSelf,
+  id,
+  className,
+}: {
+  listRef: RefObject<HTMLDivElement>;
+  items: readonly IngotMenuEntry[];
+  label: string;
+  onSelect: (action: () => void) => void;
+  /** Top level only: Tab closes the whole menu. */
+  onTab?: () => void;
+  /** Present on a submenu: closes it and returns focus to its entry. */
+  onCloseSelf?: () => void;
+  id?: string;
+  className: string;
+}): JSX.Element {
+  const typed = useRef({ prefix: "", at: 0 });
+  const subId = useId();
+  const subRef = useRef<HTMLDivElement>(null);
+  const [sub, setSub] = useState<{ key: string; focus: boolean } | null>(null);
+
+  useEffect(() => {
+    if (sub?.focus === true) enabledIn(subRef.current)[0]?.focus();
+  }, [sub]);
+
+  const move = (step: number) => {
+    const list = enabledIn(listRef.current);
+    if (list.length === 0) return;
+    const index = list.indexOf(document.activeElement as HTMLElement);
+    const from = index === -1 ? (step === 1 ? -1 : 0) : index;
+    list[(from + step + list.length) % list.length]?.focus();
+  };
+
+  const jump = (to: "first" | "last") => {
+    const list = enabledIn(listRef.current);
+    (to === "first" ? list[0] : list[list.length - 1])?.focus();
+  };
+
+  const typeAhead = (key: string) => {
+    const now = Date.now();
+    const prefix =
+      now - typed.current.at > TYPE_AHEAD_RESET_MS
+        ? key.toLowerCase()
+        : typed.current.prefix + key.toLowerCase();
+    typed.current = { prefix, at: now };
+    const match = enabledIn(listRef.current).find((item) =>
+      (item.textContent ?? "").trim().toLowerCase().startsWith(prefix),
+    );
+    match?.focus();
+  };
+
+  const focusedEntry = (): IngotMenuEntry | undefined => {
+    const key = (document.activeElement as HTMLElement | null)?.dataset.ingotMenuKey;
+    return items.find((item) => item.key === key);
+  };
+
+  function renderItem(item: IngotMenuEntry): JSX.Element {
+    const parent = item.children !== undefined;
+    const expanded = parent && sub?.key === item.key;
+    const button = (
+      <button
+        type="button"
+        role="menuitem"
+        aria-disabled={item.disabled === true ? true : undefined}
+        aria-haspopup={parent ? "menu" : undefined}
+        aria-expanded={parent ? expanded : undefined}
+        aria-controls={expanded ? subId : undefined}
+        // A disabled item keeps its place in the tab order of the menu
+        // it belongs to, so arrows skip it but a screen reader can
+        // still find it and say it is unavailable.
+        tabIndex={-1}
+        onClick={() => {
+          if (item.disabled === true) return;
+          if (item.children !== undefined) setSub({ key: item.key, focus: true });
+          else onSelect(item.onSelect);
+        }}
+        onFocus={() => {
+          if (sub !== null && sub.key !== item.key) setSub(null);
+        }}
+        className={cx(
+          "flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm",
+          menuRowClass({ surface: "panel", open: expanded }),
+          item.tone === "danger" && "text-danger hover:bg-danger-bg",
+          item.disabled === true && "cursor-not-allowed text-ink-4 hover:bg-transparent",
+        )}
+        data-ingot-menu-key={parent ? item.key : undefined}
+        data-testid={item.testId}
+      >
+        {item.icon !== undefined && (
+          <span className="shrink-0 text-ink-4">
+            <IngotIcon name={item.icon} size={15} />
+          </span>
+        )}
+        {item.label}
+        {(item.hint != null || parent) && (
+          <span className="ml-auto flex shrink-0 items-center gap-2 pl-4 text-xs text-ink-4">
+            {item.hint}
+            {parent && <IngotIcon name="chevron-right" size={13} />}
+          </span>
+        )}
+      </button>
+    );
+
+    if (item.children === undefined) {
+      return (
+        <div key={item.key} className="contents">
+          {item.separatorBefore === true && <hr className="my-1 border-t border-border" />}
+          {button}
+        </div>
+      );
+    }
+
+    const children = item.children;
+    return (
+      <div key={item.key} className="contents">
+        {item.separatorBefore === true && <hr className="my-1 border-t border-border" />}
+        {/* The entry and its submenu share one box, so moving the pointer
+            from one into the other never leaves it. */}
+        <div
+          className="relative flex flex-col"
+          onMouseEnter={() => {
+            if (item.disabled !== true && sub?.key !== item.key) {
+              setSub({ key: item.key, focus: false });
+            }
+          }}
+          onMouseLeave={(event) => {
+            // A submenu the keyboard is inside stays open under a wandering pointer.
+            if (!event.currentTarget.contains(document.activeElement)) setSub(null);
+          }}
+        >
+          {button}
+          {expanded && (
+            <Submenu
+              id={subId}
+              listRef={subRef}
+              items={children}
+              label={item.label}
+              onSelect={onSelect}
+              onCloseSelf={() => {
+                setSub(null);
+                listRef.current
+                  ?.querySelector<HTMLElement>(`[data-ingot-menu-key="${CSS.escape(item.key)}"]`)
+                  ?.focus();
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    // The container holds the key handler because the arrows move
+    // between its items; focus itself lives on the items, which is what
+    // the ARIA practice asks for and what the tests measure.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
+      ref={listRef}
+      id={id}
+      role="menu"
+      aria-label={label}
+      onKeyDown={(event) => {
+        const submenu = onCloseSelf !== undefined;
+        let handled = true;
+        switch (event.key) {
+          case "ArrowDown":
+            event.preventDefault();
+            move(1);
+            break;
+          case "ArrowUp":
+            event.preventDefault();
+            move(-1);
+            break;
+          case "Home":
+            event.preventDefault();
+            jump("first");
+            break;
+          case "End":
+            event.preventDefault();
+            jump("last");
+            break;
+          case "ArrowRight": {
+            const entry = focusedEntry();
+            if (entry?.children === undefined || entry.disabled === true) {
+              handled = false;
+              break;
+            }
+            event.preventDefault();
+            setSub({ key: entry.key, focus: true });
+            break;
+          }
+          case "ArrowLeft":
+          case "Escape":
+            if (onCloseSelf === undefined) {
+              handled = false;
+              break;
+            }
+            event.preventDefault();
+            onCloseSelf();
+            break;
+          case "Tab":
+            // Tab leaves the menu; it does not cycle inside it. A menu is
+            // one stop on the way through the page. A submenu lets it
+            // bubble to the top level, which closes the whole menu.
+            if (!submenu) onTab?.();
+            handled = false;
+            break;
+          default:
+            if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
+              typeAhead(event.key);
+            } else {
+              handled = false;
+            }
+        }
+        // A key a submenu handled is not handled again by the level above.
+        if (handled && submenu) event.stopPropagation();
+      }}
+      className={className}
+    >
+      {groupRuns(items).map((run) =>
+        run.group === undefined ? (
+          <div key={run.items[0]?.key} className="contents">
+            {run.items.map(renderItem)}
+          </div>
+        ) : (
+          <div
+            key={run.items[0]?.key}
+            role="group"
+            aria-label={run.group}
+            className="flex flex-col"
+          >
+            <span
+              aria-hidden="true"
+              className={cx(eyebrowClass({ size: "sm", tone: "muted" }), "px-2 pb-1 pt-1.5")}
+            >
+              {run.group}
+            </span>
+            {run.items.map(renderItem)}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+/**
+ * The panel a submenu sits in, beside its entry. It opens to the right and
+ * moves to the left when the right edge of the window is too close.
+ */
+function Submenu(props: {
+  id: string;
+  listRef: RefObject<HTMLDivElement>;
+  items: readonly IngotMenuEntry[];
+  label: string;
+  onSelect: (action: () => void) => void;
+  onCloseSelf: () => void;
+}): JSX.Element {
+  const { listRef } = props;
+
+  useLayoutEffect(() => {
+    const panel = listRef.current;
+    if (!panel) return;
+    if (panel.getBoundingClientRect().right > window.innerWidth - SUBMENU_EDGE) {
+      panel.style.left = "auto";
+      panel.style.right = "100%";
+    }
+  }, [listRef]);
+
+  return (
+    <MenuList
+      {...props}
+      className="absolute left-full top-[-0.3125rem] flex min-w-[12rem] flex-col rounded-lg border border-border bg-surface p-1 shadow-lg"
+    />
+  );
+}
+
+/** Space kept between a submenu and the right edge of the window, in px. */
+const SUBMENU_EDGE = 8;
