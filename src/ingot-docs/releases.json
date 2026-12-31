@@ -1,6 +1,11 @@
 {
   "releases": [
     {
+      "tag": "v2.3.1",
+      "date": "2026-12-31",
+      "notes": "Automatic release from the doc page registry (v2.3.0 → v2.3.1).\nChanged components: IngotConfirm, IngotDrawer, IngotModal, IngotSegmented."
+    },
+    {
       "tag": "v2.3.0",
       "date": "2026-12-17",
       "notes": "Automatic release from the doc page registry (v2.2.2 → v2.3.0).\nNew primitives: IngotActiveFilters, IngotBulkConfirm, IngotDateRangeFilter, IngotRangeFilter.\nChanged components: IngotChip, IngotIcon, IngotMenu, IngotModal, IngotSegmented, IngotSortableList, IngotSwitch, IngotTable, IngotTabs."

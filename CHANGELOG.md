@@ -9,6 +9,12 @@ thing in the repository nobody can verify.
 The kit is installed from a tag; see the README for why a commit SHA is not a
 version.
 
+## v2.3.1 — 2026-12-31
+
+Automatic release from the doc page registry (v2.3.0 → v2.3.1).
+
+- Changed components: IngotConfirm, IngotDrawer, IngotModal, IngotSegmented.
+
 ## v2.3.0 — 2026-12-17
 
 Automatic release from the doc page registry (v2.2.2 → v2.3.0).
