@@ -27,6 +27,7 @@ import {
   IngotModal,
   IngotRadioGroup,
   IngotRowActions,
+  IngotSegmented,
   IngotSwitch,
   IngotTabs,
 } from "@/ingot";
@@ -120,6 +121,35 @@ describe("every control a finger reaches carries it", () => {
       </IngotModal>,
     );
     expect(screen.getByTestId("modal-close").className).toMatch(TOUCH);
+  });
+
+  it("the close cross grows in both axes — nothing stands beside it", () => {
+    render(
+      <IngotModal title="Titulek" onClose={() => {}} closeLabel="Zavřít" testId="modal">
+        <p>Obsah</p>
+      </IngotModal>,
+    );
+    const close = screen.getByTestId("modal-close").className;
+    expect(close).toMatch(/touch-target(?!-y)/);
+    expect(close).not.toContain("touch-target-y");
+  });
+
+  it("a segmented choice grows only upward and downward", () => {
+    render(
+      <IngotSegmented
+        label="Zobrazení"
+        value="a"
+        onChange={() => {}}
+        options={[
+          { value: "a", label: "Seznam" },
+          { value: "b", label: "Tabule" },
+        ]}
+        testId="seg"
+      />,
+    );
+    for (const value of ["a", "b"]) {
+      expect(screen.getByTestId(`seg-${value}`).className).toContain("touch-target-y");
+    }
   });
 
   it("a switch grows in both axes", () => {

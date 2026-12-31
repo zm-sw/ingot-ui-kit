@@ -509,7 +509,7 @@ describe("IngotModal — tabs, layout and size", () => {
     const panel = screen.getByTestId("plain-panel");
     expect(panel.style.maxWidth).toBe("480px");
     expect(panel.className).toBe(
-      "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none",
+      "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none max-sm:flex max-sm:h-[100dvh] max-sm:max-h-none max-sm:!max-w-none max-sm:flex-col max-sm:rounded-none max-sm:border-0",
     );
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.queryByRole("tabpanel")).toBeNull();
@@ -525,7 +525,40 @@ describe("IngotModal — tabs, layout and size", () => {
     expect(panel.children[1].className).toBe("p-4");
     expect(panel.children[1].attributes).toHaveLength(1);
     expect(screen.getByTestId("plain-footer").className).toBe(
-      "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3",
+      "sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3 max-sm:mt-auto max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]",
     );
+  });
+
+  it("takes the whole viewport below sm, and only there", () => {
+    render(
+      <IngotModal title="T" closeLabel="Zavřít" onClose={vi.fn()} testId="full">
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("full").className).toContain("max-sm:p-0");
+    const narrow = screen
+      .getByTestId("full-panel")
+      .className.split(" ")
+      .filter((name) => name.includes("100dvh") || name.includes("rounded-none"));
+    // Every full-screen class is scoped to the narrow breakpoint.
+    expect(narrow).toEqual(["max-sm:h-[100dvh]", "max-sm:rounded-none"]);
+  });
+
+  it("keeps the floating panel on a narrow screen when asked to", () => {
+    render(
+      <IngotModal
+        title="T"
+        closeLabel="Zavřít"
+        onClose={vi.fn()}
+        footer={<span>akce</span>}
+        narrow="inset"
+        testId="inset"
+      >
+        <p>obsah</p>
+      </IngotModal>,
+    );
+    expect(screen.getByTestId("inset").className).not.toContain("max-sm:");
+    expect(screen.getByTestId("inset-panel").className).not.toContain("max-sm:");
+    expect(screen.getByTestId("inset-footer").className).not.toContain("max-sm:");
   });
 });

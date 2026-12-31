@@ -14,7 +14,9 @@ export const IngotSegmentedDoc: IngotDocMeta = {
   // 1.3 — an option may carry an `icon`; with `iconOnly` on the group the
   // label leaves the screen but stays the accessible name and becomes a
   // tooltip. Callers touch nothing.
-  version: "1.3",
+  // 1.4 - each choice has a 44 px tall touch area on a coarse pointer; the
+  // drawn size does not move.
+  version: "1.4",
   tag: ".seg",
   tokens: ["--border", "--surface", "--surface-2", "--ink", "--ink-3"],
   classNameNote: {

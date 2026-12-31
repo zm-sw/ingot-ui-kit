@@ -83,6 +83,8 @@ export function OverlayHeader({
           label={closeLabel}
           onClick={onClose}
           disabled={closeDisabled}
+          // Alone in its corner, with the header's padding around it.
+          hitArea="both"
           data-testid={testId ? `${testId}-close` : undefined}
         >
           <IngotIcon name="close" size={14} />

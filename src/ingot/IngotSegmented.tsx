@@ -151,6 +151,8 @@ export function IngotSegmented({
               // Same as the tabs: one tab stop, so the ring belongs on
               // the option the arrows have moved to.
               "focus-ring",
+              // Vertical only: the choices sit 2 px apart.
+              "touch-target-y",
               active
                 ? "bg-surface text-ink shadow-sm"
                 : "text-ink-3 hover:text-ink",
