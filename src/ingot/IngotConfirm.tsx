@@ -119,6 +119,7 @@ export function IngotConfirm({
       onClose={onClose}
       closeLabel={closeLabel}
       width={448}
+      narrow="inset"
       testId={testId}
     >
       <div className="text-sm text-ink-2">{description}</div>

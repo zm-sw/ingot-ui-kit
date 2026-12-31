@@ -41,12 +41,17 @@ export const IconButton = forwardRef<
     label: string;
     size?: IconButtonSize;
     tone?: IconButtonTone;
+    /**
+     * Which way the touch hit area grows. `y` (default) for buttons
+     * standing shoulder to shoulder; `both` for one with room around it.
+     */
+    hitArea?: "y" | "both";
     /** Layout only (margins, alignment). Size and colour come from props. */
     className?: string;
     children: ReactNode;
   }
 >(function IconButton(
-  { label, size = "sm", tone = "neutral", className, children, type = "button", ...rest },
+  { label, size = "sm", tone = "neutral", hitArea = "y", className, children, type = "button", ...rest },
   ref,
 ) {
   return (
@@ -57,10 +62,10 @@ export const IconButton = forwardRef<
       className={cx(
         "grid shrink-0 place-items-center rounded transition-colors",
         "focus-ring",
-        // Vertical only: `IngotRowActions` sets these 2 px apart, so a
-        // sideways hit area would reach over the neighbour and Edit would
-        // fire Delete.
-        "touch-target-y",
+        // Vertical by default: `IngotRowActions` sets these 2 px apart, so
+        // a sideways hit area would reach over the neighbour and Edit
+        // would fire Delete.
+        hitArea === "both" ? "touch-target" : "touch-target-y",
         "disabled:cursor-not-allowed disabled:opacity-50",
         SIZE[size],
         TONE[tone],

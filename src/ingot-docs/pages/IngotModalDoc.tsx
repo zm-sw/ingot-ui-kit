@@ -25,7 +25,10 @@ export const IngotModalDoc: IngotDocMeta = {
   // 1.11 - optional props only: tabs in the header with read-only scopes,
   // `footer` as a function of the active tab, the `split` layout with a
   // list pane, and `size` as a named width.
-  version: "1.11",
+  // 1.12 - below `sm` the dialog takes the whole viewport (no gap, border
+  // or radius, footer on the bottom edge); `narrow="inset"` keeps the
+  // floating panel. The close button's touch area is 44 px in both axes.
+  version: "1.12",
   tag: ".modal",
   tokens: [
     "--surface",

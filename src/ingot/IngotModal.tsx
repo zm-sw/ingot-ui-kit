@@ -145,6 +145,14 @@ const BACKDROP = {
   veil: "bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] backdrop-blur-[5px] backdrop-saturate-[0.4]",
 } as const;
 
+/**
+ * Below `sm` the panel is the screen: a 16 px gap and a 90 % cap cost a
+ * phone a tenth of its height and buy nothing. The column layout lets the
+ * footer sit on the bottom edge when the content is short.
+ */
+const NARROW_FULLSCREEN =
+  "max-sm:flex max-sm:h-[100dvh] max-sm:max-h-none max-sm:!max-w-none max-sm:flex-col max-sm:rounded-none max-sm:border-0";
+
 export function IngotModal({
   title,
   subtitle,
@@ -165,6 +173,7 @@ export function IngotModal({
   headless = false,
   role = "dialog",
   backdrop = "dim",
+  narrow = "fullscreen",
   testId,
 }: {
   /** Rendered into the `<h2>` that `aria-labelledby` points at. */
@@ -224,6 +233,13 @@ export function IngotModal({
   role?: "dialog" | "alertdialog";
   /** `veil` blurs and desaturates the page instead of dimming it. */
   backdrop?: keyof typeof BACKDROP;
+  /**
+   * What the dialog does below the `sm` breakpoint. `fullscreen` (default)
+   * drops the gap, the border and the radius and takes the whole viewport,
+   * with the footer on the bottom edge. `inset` keeps the floating panel —
+   * for a dialog that is two lines and two buttons.
+   */
+  narrow?: "fullscreen" | "inset";
   /** `data-testid` of the overlay; the panel gets `${testId}-panel`. */
   testId?: string;
 } & IngotModalClose &
@@ -236,6 +252,7 @@ export function IngotModal({
   const subtitleId = `${titleId}-sub`;
   const panelId = `${titleId}-tabpanel`;
   const split = layout === "split";
+  const fullscreen = narrow === "fullscreen";
   const active =
     tabs === undefined
       ? undefined
@@ -291,7 +308,11 @@ export function IngotModal({
     // close button, both measured in tests/IngotModal.test.tsx.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
-      className={`fixed inset-0 flex animate-ingot-fade-in items-center justify-center p-4 motion-reduce:animate-none ${BACKDROP[backdrop]}`}
+      className={cx(
+        "fixed inset-0 flex animate-ingot-fade-in items-center justify-center p-4 motion-reduce:animate-none",
+        fullscreen && "max-sm:p-0",
+        BACKDROP[backdrop],
+      )}
       style={{ zIndex: layer }}
       // Caught on the overlay, not on the document: two open dialogs on top
       // of each other would otherwise both close on one ESC. Focus is inside
@@ -313,11 +334,13 @@ export function IngotModal({
         style={{ maxWidth: width ?? SIZE[size] }}
         // Split: the panes scroll, the panel does not — the list and the
         // detail each keep their place while the other one moves.
-        className={
+        className={cx(
           split
             ? "flex max-h-[90dvh] w-full animate-ingot-scale-in flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
-            : "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none"
-        }
+            : "max-h-[90dvh] w-full animate-ingot-scale-in overflow-auto rounded-lg border border-border bg-surface shadow-lg outline-none motion-reduce:animate-none",
+          // `!max-w-none` because the width cap is an inline style.
+          fullscreen && NARROW_FULLSCREEN,
+        )}
         data-testid={testId ? `${testId}-panel` : undefined}
       >
         {headless ? (
@@ -396,6 +419,8 @@ export function IngotModal({
               className={cx(
                 split ? "shrink-0" : "sticky bottom-0 z-10",
                 "flex flex-wrap items-center gap-2 border-t border-border bg-surface px-4 py-3",
+                fullscreen &&
+                  "max-sm:mt-auto max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]",
               )}
               data-testid={testId ? `${testId}-footer` : undefined}
             >

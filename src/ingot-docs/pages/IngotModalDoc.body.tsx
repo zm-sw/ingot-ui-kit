@@ -190,6 +190,15 @@ const body: IngotDocBody = {
       },
     },
     {
+      name: "narrow",
+      type: '"fullscreen" | "inset"',
+      required: false,
+      note: {
+        cs: "Co dialog dělá na úzké obrazovce (pod sm). fullscreen (výchozí) zabere celou plochu bez okraje a zaoblení, patička drží u spodní hrany. inset nechá plovoucí panel — pro dialog o dvou řádcích.",
+        en: "What the dialog does on a narrow screen (below sm). fullscreen (default) takes the whole viewport with no gap or radius, the footer on the bottom edge. inset keeps the floating panel — for a two-line dialog.",
+      },
+    },
+    {
       name: "testId",
       type: "string",
       required: false,

@@ -16,7 +16,9 @@ export const IngotConfirmDoc: IngotDocMeta = {
   // kit: the type narrows the shared one instead of repeating its members.
   // 1.4 (KAN-966) - the overlay captures the opener in an effect rather than while
   // rendering; focus returns to the same element.
-  version: "1.5",
+  // 1.6 - stays a floating panel on a narrow screen, where IngotModal now
+  // goes full screen.
+  version: "1.6",
   tag: ".confirm",
   tokens: ["--bg", "--border", "--ink-2", "--warn", "--r-md"],
   classNameNote: {
